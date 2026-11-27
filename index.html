@@ -1,0 +1,4702 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="lab">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phòng thí nghiệm Biểu mẫu: Đoán – Chạy – Giải thích | Tin học 12 KNTT</title>
+  <style>
+    /* =========================================================================
+       PHÒNG THÍ NGHIỆM BIỂU MẪU: ĐOÁN – CHẠY – GIẢI THÍCH
+       Tin học 12 KNTT – Bài 12: Tạo biểu mẫu (Hoạt động 2.2, SGK tr.67–69)
+       Giao diện Phòng thí nghiệm Holographic Sci-Fi (tối ưu độ tương phản,
+       chạy hoàn toàn cục bộ không cần mạng, tích hợp chế độ Sáng theo UDL).
+       ========================================================================= */
+
+    :root {
+      --font-scale: 1;
+
+      /* --- Bảng màu Phòng thí nghiệm Holographic (Mặc định) --- */
+      --bg-deep: #030916;
+      --bg-mid: #071429;
+      --bg-surface: rgba(9, 23, 45, 0.84);
+      --bg-surface-solid: #0a1932;
+      --bg-subtle: rgba(13, 33, 62, 0.72);
+      --bg-code: #020814;
+      --bg-input: rgba(4, 13, 28, 0.92);
+
+      --border: rgba(56, 189, 248, 0.24);
+      --border-strong: rgba(56, 189, 248, 0.48);
+      --border-glow: rgba(0, 229, 255, 0.55);
+
+      --cyan: #00e5ff;
+      --cyan-soft: #38bdf8;
+      --cyan-dim: rgba(0, 229, 255, 0.14);
+      --blue-core: #0284c7;
+      --blue-deep: #0c4a6e;
+
+      --text-main: #eaf6ff;
+      --text-secondary: #a8c7e2;
+      --text-muted: #7699b8;
+
+      --success-bg: rgba(16, 185, 129, 0.14);
+      --success-border: rgba(52, 211, 153, 0.52);
+      --success-text: #6ee7b7;
+      --success-solid: #10b981;
+
+      --error-bg: rgba(244, 63, 94, 0.14);
+      --error-border: rgba(251, 113, 133, 0.52);
+      --error-text: #fda4af;
+
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-border: rgba(251, 191, 36, 0.52);
+      --warn-text: #fde68a;
+
+      --signal-bg: rgba(250, 204, 21, 0.22);
+      --signal-border: #facc15;
+      --signal-text: #fef08a;
+
+      --code-tag: #38bdf8;
+      --code-attr: #7dd3fc;
+      --code-val: #34d399;
+      --code-punct: #64748b;
+      --code-line-no: #47688a;
+
+      --inline-code-bg: rgba(56, 189, 248, 0.14);
+      --inline-code-border: rgba(56, 189, 248, 0.34);
+      --inline-code-text: #7dd3fc;
+
+      --radius-sm: 7px;
+      --radius-md: 11px;
+      --radius-lg: 16px;
+      --shadow-panel: 0 10px 32px rgba(0, 6, 18, 0.5), inset 0 1px 0 rgba(125, 211, 252, 0.14);
+      --glow-cyan: 0 0 22px rgba(0, 229, 255, 0.26);
+
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "Cascadia Code", "Fira Code", Consolas, "Courier New", monospace;
+    }
+
+    /* --- Chế độ Sáng (UDL / In ấn báo cáo) --- */
+    html[data-theme="light"] {
+      --bg-deep: #eef4f9;
+      --bg-mid: #f4f8fc;
+      --bg-surface: rgba(255, 255, 255, 0.96);
+      --bg-surface-solid: #ffffff;
+      --bg-subtle: #f4f8fc;
+      --bg-code: #f8fbff;
+      --bg-input: #ffffff;
+
+      --border: #cfe0ee;
+      --border-strong: #9bc0dc;
+      --border-glow: #0284c7;
+
+      --cyan: #0284c7;
+      --cyan-soft: #0369a1;
+      --cyan-dim: #e0f2fe;
+      --blue-core: #0f4c75;
+      --blue-deep: #0b3957;
+
+      --text-main: #122436;
+      --text-secondary: #3b556e;
+      --text-muted: #5d768f;
+
+      --success-bg: #eefbf3;
+      --success-border: #86efac;
+      --success-text: #166534;
+      --success-solid: #15803d;
+
+      --error-bg: #fef2f2;
+      --error-border: #fca5a5;
+      --error-text: #991b1b;
+
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --warn-text: #92400e;
+
+      --signal-bg: #fef08a;
+      --signal-border: #ca8a04;
+      --signal-text: #713f12;
+
+      --code-tag: #0f766e;
+      --code-attr: #1d4ed8;
+      --code-val: #047857;
+      --code-punct: #64748b;
+      --code-line-no: #94a3b8;
+
+      --inline-code-bg: #e8f2fa;
+      --inline-code-border: #c5dcf0;
+      --inline-code-text: #0c4a6e;
+
+      --shadow-panel: 0 4px 18px rgba(15, 23, 42, 0.06);
+      --glow-cyan: 0 0 14px rgba(2, 132, 199, 0.2);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: calc(16px * var(--font-scale));
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      background: var(--bg-deep);
+      color: var(--text-main);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* ---------- Nền Phòng thí nghiệm 3D Holographic (CSS 3D thuần, 0 tải ngoài) ---------- */
+    .lab-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 68% 44% at 50% -4%, rgba(0, 229, 255, 0.28), rgba(2, 132, 199, 0.1) 48%, transparent 76%),
+        radial-gradient(circle at 12% 26%, rgba(14, 165, 233, 0.16), transparent 42%),
+        radial-gradient(circle at 88% 24%, rgba(0, 229, 255, 0.16), transparent 42%),
+        linear-gradient(180deg, #020814 0%, #06152c 48%, #030b1c 100%);
+    }
+
+    .lab-backdrop::before {
+      /* Lưới tường phòng thí nghiệm phía sau */
+      content: "";
+      position: absolute;
+      inset: 0 0 42% 0;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: linear-gradient(180deg, rgba(0,0,0,0.8) 0%, transparent 100%);
+      -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.8) 0%, transparent 100%);
+    }
+
+    .lab-backdrop::after {
+      /* Quầng sáng vòm lõi năng lượng Hologram phía trên */
+      content: "";
+      position: absolute;
+      top: -110px;
+      left: 50%;
+      width: 720px;
+      height: 320px;
+      transform: translateX(-50%);
+      background: radial-gradient(ellipse at center, rgba(165, 243, 252, 0.28) 0%, rgba(0, 229, 255, 0.1) 46%, transparent 72%);
+      filter: blur(20px);
+    }
+
+    /* Sàn lưới 3D phối cảnh sâu (CSS 3D Perspective Floor) */
+    .lab-floor-3d {
+      position: absolute;
+      left: -30%;
+      right: -30%;
+      bottom: -22%;
+      height: 62vh;
+      background-image:
+        linear-gradient(rgba(0, 229, 255, 0.2) 1.5px, transparent 1.5px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.2) 1.5px, transparent 1.5px);
+      background-size: 56px 56px;
+      transform: perspective(520px) rotateX(68deg);
+      transform-origin: center top;
+      mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.65) 28%, rgba(0,0,0,0.95) 100%);
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.65) 28%, rgba(0,0,0,0.95) 100%);
+    }
+
+    /* Đường chân trời phát sáng ngăn cách tường và sàn 3D */
+    .lab-horizon {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 56%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent 4%, rgba(0, 229, 255, 0.38) 30%, rgba(165, 243, 252, 0.65) 50%, rgba(0, 229, 255, 0.38) 70%, transparent 96%);
+      box-shadow: 0 0 26px 4px rgba(0, 229, 255, 0.22);
+    }
+
+    html[data-theme="light"] .lab-backdrop {
+      background:
+        radial-gradient(ellipse 70% 40% at 50% 0%, rgba(14, 165, 233, 0.14), transparent 72%),
+        linear-gradient(180deg, #e5f0f9 0%, #f5f9fc 58%, #e4eff8 100%);
+    }
+
+    html[data-theme="light"] .lab-floor-3d {
+      background-image:
+        linear-gradient(rgba(2, 132, 199, 0.11) 1.5px, transparent 1.5px),
+        linear-gradient(90deg, rgba(2, 132, 199, 0.11) 1.5px, transparent 1.5px);
+    }
+
+    html[data-theme="light"] .lab-horizon {
+      opacity: 0.3;
+    }
+
+    html[data-theme="light"] .lab-backdrop::after {
+      opacity: 0.25;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: 2.5px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.89em;
+      background: var(--inline-code-bg);
+      color: var(--inline-code-text);
+      padding: 0.09em 0.4em;
+      border-radius: 5px;
+      border: 1px solid var(--inline-code-border);
+    }
+
+    /* ---------- Top Command Header ---------- */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(4, 12, 27, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.34);
+      box-shadow: 0 4px 24px rgba(0, 8, 24, 0.55), 0 1px 0 rgba(0, 229, 255, 0.18);
+      color: #f0f9ff;
+    }
+
+    html[data-theme="light"] .topbar {
+      background: rgba(12, 56, 86, 0.96);
+      border-bottom: 1px solid #0284c7;
+      box-shadow: 0 3px 16px rgba(12, 56, 86, 0.18);
+    }
+
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0.65rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .brand-emblem {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.24), rgba(2, 132, 199, 0.28));
+      border: 1.5px solid rgba(0, 229, 255, 0.6);
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.32), inset 0 0 10px rgba(0, 229, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 0.08rem;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.02rem;
+      letter-spacing: 0.01em;
+      margin: 0;
+      line-height: 1.22;
+      color: #ffffff;
+    }
+
+    .brand-title span {
+      color: #38bdf8;
+    }
+
+    .brand-sub {
+      font-size: 0.77rem;
+      color: #a5d8f3;
+      margin: 0;
+    }
+
+    .topbar-tools {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .lab-online-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      font-size: 0.73rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.38);
+      border-radius: 999px;
+      padding: 0.25rem 0.62rem;
+    }
+
+    .led-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 8px #34d399;
+      animation: pulseLed 2.2s ease-in-out infinite;
+    }
+
+    @keyframes pulseLed {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .tool-btn {
+      background: rgba(56, 189, 248, 0.14);
+      color: #e0f2fe;
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      border-radius: var(--radius-sm);
+      padding: 0.32rem 0.68rem;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .tool-btn:hover {
+      background: rgba(0, 229, 255, 0.24);
+      border-color: #22d3ee;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.26);
+    }
+
+    .font-controls {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(2, 10, 24, 0.55);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: var(--radius-sm);
+      padding: 0.14rem;
+      gap: 0.14rem;
+    }
+
+    .font-controls button {
+      background: transparent;
+      color: #bae6fd;
+      border: none;
+      border-radius: 4px;
+      padding: 0.22rem 0.48rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .font-controls button:hover,
+    .font-controls button[aria-pressed="true"] {
+      background: rgba(0, 229, 255, 0.24);
+      color: #ffffff;
+    }
+
+    /* ---------- Holographic Stepper Bar (Segmenting) ---------- */
+    .stepper-bar {
+      background: rgba(6, 18, 37, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    html[data-theme="light"] .stepper-bar {
+      background: rgba(255, 255, 255, 0.95);
+    }
+
+    .stepper-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0.58rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      white-space: nowrap;
+      padding: 0.38rem 0.82rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .step-pill:hover {
+      border-color: var(--cyan-soft);
+      color: var(--text-main);
+    }
+
+    .step-pill.is-active {
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.45), rgba(0, 229, 255, 0.2));
+      border-color: var(--cyan);
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.28);
+    }
+
+    html[data-theme="light"] .step-pill.is-active {
+      background: #0f4c75;
+      border-color: #0f4c75;
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(15, 76, 117, 0.25);
+    }
+
+    .step-pill.is-done:not(.is-active) {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .step-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.28rem;
+      height: 1.28rem;
+      border-radius: 50%;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--cyan-soft);
+    }
+
+    .step-pill.is-active .step-dot {
+      background: var(--cyan);
+      color: #031526;
+    }
+
+    html[data-theme="light"] .step-pill.is-active .step-dot {
+      background: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
+
+    .step-pill.is-done:not(.is-active) .step-dot {
+      background: var(--success-solid);
+      color: #ffffff;
+    }
+
+    .progress-track {
+      height: 3px;
+      background: rgba(56, 189, 248, 0.14);
+      width: 100%;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0284c7, #00e5ff, #34d399);
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.65);
+      transition: width 0.35s ease;
+    }
+
+    /* ---------- Main Container & Glassmorphic HUD Cards ---------- */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 1.45rem 1.25rem 3.2rem;
+    }
+
+    .card {
+      position: relative;
+      background: linear-gradient(165deg, rgba(14, 38, 74, 0.88) 0%, rgba(8, 22, 44, 0.9) 55%, rgba(5, 14, 30, 0.94) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow:
+        0 18px 38px rgba(0, 6, 20, 0.58),
+        0 5px 0 rgba(12, 74, 110, 0.55),
+        inset 0 1.5px 0 rgba(186, 230, 253, 0.26);
+      padding: 1.4rem 1.5rem;
+    }
+
+    html[data-theme="light"] .card {
+      background: linear-gradient(180deg, #ffffff 0%, #f7fbff 100%);
+      box-shadow:
+        0 12px 28px rgba(15, 45, 75, 0.08),
+        0 4px 0 #c6dced,
+        inset 0 1.5px 0 #ffffff;
+    }
+
+    .card + .card {
+      margin-top: 1.15rem;
+    }
+
+    /* Góc khung HUD tinh tế cho thẻ chính */
+    .hud-frame {
+      border-color: var(--border-strong);
+    }
+
+    .hud-frame::before,
+    .hud-frame::after {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      pointer-events: none;
+      border-color: var(--cyan);
+      border-style: solid;
+      opacity: 0.78;
+    }
+
+    .hud-frame::before {
+      top: -1px;
+      left: -1px;
+      border-width: 2px 0 0 2px;
+      border-top-left-radius: var(--radius-lg);
+    }
+
+    .hud-frame::after {
+      bottom: -1px;
+      right: -1px;
+      border-width: 0 2px 2px 0;
+      border-bottom-right-radius: var(--radius-lg);
+    }
+
+    /* ---------- Stage Header ---------- */
+    .stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.05rem;
+    }
+
+    .stage-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--cyan);
+      background: var(--cyan-dim);
+      border: 1px solid var(--border-strong);
+      padding: 0.22rem 0.7rem;
+      border-radius: 999px;
+      margin-bottom: 0.45rem;
+    }
+
+    .stage-title {
+      margin: 0;
+      font-size: 1.5rem;
+      line-height: 1.28;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+
+    .stage-desc {
+      margin: 0.35rem 0 0;
+      color: var(--text-secondary);
+      font-size: 0.96rem;
+    }
+
+    /* ---------- 4-Step Lab Protocol Bar ---------- */
+    .cycle-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.55rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .cycle-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.52rem 0.8rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .cycle-item.is-current {
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.26), rgba(0, 229, 255, 0.1));
+      border-color: var(--cyan);
+      color: var(--text-main);
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.16);
+    }
+
+    html[data-theme="light"] .cycle-item.is-current {
+      background: #e0f2fe;
+      color: #0c4a6e;
+      box-shadow: none;
+    }
+
+    .cycle-item.is-complete {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .cycle-num {
+      width: 1.45rem;
+      height: 1.45rem;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.76rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      background: rgba(148, 163, 184, 0.18);
+      color: var(--text-secondary);
+    }
+
+    .cycle-item.is-current .cycle-num {
+      background: var(--cyan);
+      color: #041526;
+      box-shadow: 0 0 10px rgba(0, 229, 255, 0.55);
+    }
+
+    html[data-theme="light"] .cycle-item.is-current .cycle-num {
+      background: #0284c7;
+      color: #ffffff;
+      box-shadow: none;
+    }
+
+    .cycle-item.is-complete .cycle-num {
+      background: var(--success-solid);
+      color: #ffffff;
+    }
+
+    /* ---------- Dual-Monitor 3D Curved Lab Workspace (Spatial Contiguity) ---------- */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 1.25rem;
+      align-items: stretch;
+      perspective: 1400px;
+    }
+
+    .pane {
+      position: relative;
+      background: linear-gradient(165deg, rgba(13, 36, 70, 0.9) 0%, rgba(7, 20, 42, 0.92) 60%, rgba(4, 13, 28, 0.96) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow:
+        0 20px 44px rgba(0, 6, 20, 0.62),
+        0 6px 0 rgba(14, 116, 144, 0.55),
+        inset 0 1.5px 0 rgba(186, 230, 253, 0.28);
+      transform-style: preserve-3d;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+    }
+
+    html[data-theme="light"] .pane {
+      background: linear-gradient(180deg, #ffffff 0%, #f5fafe 100%);
+      box-shadow:
+        0 14px 30px rgba(15, 45, 75, 0.09),
+        0 5px 0 #b8d3e8,
+        inset 0 1.5px 0 #ffffff;
+    }
+
+    @media (min-width: 1024px) {
+      .lab-grid > .pane:first-child {
+        transform: rotateY(2.2deg);
+      }
+      .lab-grid > .pane:last-child {
+        transform: rotateY(-2.2deg);
+      }
+      .lab-grid > .pane:hover,
+      .lab-grid > .pane:focus-within {
+        transform: rotateY(0deg) translateY(-3px);
+        box-shadow:
+          0 26px 52px rgba(0, 8, 26, 0.68),
+          0 7px 0 rgba(0, 229, 255, 0.48),
+          0 0 28px rgba(0, 229, 255, 0.2),
+          inset 0 1.5px 0 rgba(186, 230, 253, 0.36);
+      }
+      html[data-theme="light"] .lab-grid > .pane:hover,
+      html[data-theme="light"] .lab-grid > .pane:focus-within {
+        box-shadow:
+          0 18px 36px rgba(15, 45, 75, 0.13),
+          0 6px 0 #7cb6dc,
+          inset 0 1.5px 0 #ffffff;
+      }
+    }
+
+    .pane-head {
+      background: rgba(4, 15, 32, 0.76);
+      border-bottom: 1px solid var(--border);
+      padding: 0.62rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    html[data-theme="light"] .pane-head {
+      background: #edf4fa;
+    }
+
+    .pane-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .win-dots {
+      display: inline-flex;
+      gap: 5px;
+      margin-right: 2px;
+    }
+
+    .win-dots i {
+      display: block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.45);
+    }
+
+    .win-dots i:first-child { background: #38bdf8; box-shadow: 0 0 6px #38bdf8; }
+    .win-dots i:nth-child(2) { background: #22d3ee; }
+    .win-dots i:last-child { background: #34d399; }
+
+    .signal-legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.76rem;
+      color: var(--signal-text);
+      background: var(--signal-bg);
+      border: 1px solid var(--signal-border);
+      padding: 0.15rem 0.58rem;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .signal-legend.is-neutral {
+      background: rgba(148, 163, 184, 0.14);
+      border-color: rgba(148, 163, 184, 0.35);
+      color: var(--text-secondary);
+    }
+
+    .pane-body {
+      padding: 1rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.82rem;
+    }
+
+    /* ---------- Code Terminal & Mayer Signaling ---------- */
+    .code-box {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 0.95rem;
+      font-family: var(--font-mono);
+      font-size: 0.91rem;
+      line-height: 1.72;
+      overflow-x: auto;
+      margin: 0;
+      box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    html[data-theme="light"] .code-box {
+      box-shadow: inset 0 1px 4px rgba(15, 23, 42, 0.05);
+    }
+
+    .code-line {
+      display: flex;
+      gap: 0.9rem;
+      white-space: pre;
+    }
+
+    .line-no {
+      color: var(--code-line-no);
+      user-select: none;
+      text-align: right;
+      min-width: 1.4rem;
+      flex-shrink: 0;
+    }
+
+    .tok-tag { color: var(--code-tag); font-weight: 700; }
+    .tok-attr { color: var(--code-attr); }
+    .tok-val { color: var(--code-val); }
+    .tok-punct { color: var(--code-punct); }
+
+    .signal-mark {
+      background: var(--signal-bg);
+      color: var(--signal-text);
+      border: 1.5px solid var(--signal-border);
+      border-radius: 5px;
+      padding: 0.04rem 0.28rem;
+      font-weight: 800;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.3);
+    }
+
+    html[data-theme="light"] .signal-mark {
+      box-shadow: none;
+    }
+
+    .code-editor-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      flex: 1;
+    }
+
+    .code-editor {
+      width: 100%;
+      min-height: 175px;
+      flex: 1;
+      padding: 0.9rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.91rem;
+      line-height: 1.65;
+      color: var(--text-main);
+      background: var(--bg-code);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      resize: vertical;
+      tab-size: 2;
+    }
+
+    .code-editor:focus {
+      outline: none;
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.18), 0 0 18px rgba(0, 229, 255, 0.14);
+    }
+
+    .editor-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .editor-hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-left: auto;
+    }
+
+    /* ---------- Holographic Browser Monitor (Right Pane) ---------- */
+    .preview-locked {
+      flex: 1;
+      min-height: 205px;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background:
+        radial-gradient(circle at 50% 42%, rgba(0, 229, 255, 0.11), transparent 62%),
+        rgba(3, 10, 24, 0.72);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--text-secondary);
+      gap: 0.8rem;
+    }
+
+    html[data-theme="light"] .preview-locked {
+      background: #f5f9fd;
+    }
+
+    .standby-ring {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid rgba(0, 229, 255, 0.48);
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.25), inset 0 0 12px rgba(0, 229, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cyan);
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    /* Khung màn hình trình duyệt sáng sắc nét nằm trong phòng tối (đúng chất màn hình máy tính trong ảnh mẫu) */
+    .browser-bezel {
+      border: 1.5px solid rgba(56, 189, 248, 0.58);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: 0 0 26px rgba(0, 229, 255, 0.16);
+      background: #ffffff;
+    }
+
+    html[data-theme="light"] .browser-bezel {
+      border-color: #9bc0dc;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    .browser-chrome {
+      background: linear-gradient(90deg, #0b223d, #103258);
+      color: #bae6fd;
+      padding: 0.36rem 0.7rem;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.74rem;
+      font-family: var(--font-mono);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .browser-url {
+      background: rgba(2, 10, 24, 0.55);
+      border: 1px solid rgba(56, 189, 248, 0.26);
+      border-radius: 4px;
+      padding: 0.12rem 0.5rem;
+      color: #7dd3fc;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .preview-stage-box {
+      background: #f8fbff;
+      padding: 1rem 1.1rem;
+      min-height: 112px;
+      color: #182635;
+    }
+
+    .preview-observe {
+      font-size: 0.85rem;
+      padding: 0.58rem 0.85rem;
+      border-radius: var(--radius-sm);
+      background: var(--cyan-dim);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .preview-observe.is-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .preview-observe.is-ok {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    /* ---------- Submitted Data Telemetry Table ---------- */
+    .data-panel {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--bg-code);
+    }
+
+    .data-panel-head {
+      background: rgba(2, 132, 199, 0.2);
+      padding: 0.45rem 0.82rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--cyan);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    html[data-theme="light"] .data-panel-head {
+      background: #e5f1fa;
+      color: #0c4a6e;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    .data-table th,
+    .data-table td {
+      text-align: left;
+      padding: 0.48rem 0.78rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .data-table th {
+      background: rgba(15, 38, 70, 0.5);
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+
+    html[data-theme="light"] .data-table th {
+      background: #f5f9fc;
+    }
+
+    .data-empty {
+      padding: 0.72rem 0.85rem;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .default-on-tag {
+      display: inline-block;
+      margin-left: 0.4rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+      padding: 0.06rem 0.45rem;
+      border-radius: 4px;
+    }
+
+    /* ---------- Tactile 3D Extruded Buttons ---------- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.42rem;
+      padding: 0.58rem 1.15rem;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid transparent;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.14s ease, background 0.16s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      box-shadow: none !important;
+      transform: none !important;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #22d3ee 0%, #0284c7 100%);
+      color: #ffffff;
+      border-color: rgba(165, 243, 252, 0.65);
+      box-shadow: 0 5px 0 #075985, 0 10px 22px rgba(6, 182, 212, 0.38), inset 0 1px 0 rgba(255,255,255,0.4);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(180deg, #38bdf8 0%, #0369a1 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 #075985, 0 14px 28px rgba(0, 229, 255, 0.5), inset 0 1px 0 rgba(255,255,255,0.5);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #075985, 0 4px 10px rgba(0, 229, 255, 0.35);
+    }
+
+    .btn-run {
+      background: linear-gradient(180deg, #67e8f9 0%, #06b6d4 100%);
+      color: #031526;
+      border-color: #cffafe;
+      box-shadow: 0 5px 0 #0e7490, 0 10px 20px rgba(0, 229, 255, 0.34), inset 0 1px 0 rgba(255,255,255,0.65);
+    }
+
+    .btn-run:hover:not(:disabled) {
+      background: linear-gradient(180deg, #a5f3fc 0%, #22d3ee 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 #0e7490, 0 14px 26px rgba(0, 229, 255, 0.55);
+    }
+
+    .btn-run:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #0e7490;
+    }
+
+    .btn-run.is-ready-pulse {
+      animation: cyanPulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes cyanPulse {
+      0%, 100% { box-shadow: 0 5px 0 #0e7490, 0 0 0 0 rgba(0, 229, 255, 0.55), 0 10px 20px rgba(0, 229, 255, 0.35); }
+      50% { box-shadow: 0 5px 0 #0e7490, 0 0 0 8px rgba(0, 229, 255, 0), 0 10px 26px rgba(0, 229, 255, 0.65); }
+    }
+
+    .btn-success {
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      color: #ffffff;
+      border-color: rgba(167, 243, 208, 0.65);
+      box-shadow: 0 5px 0 #065f46, 0 10px 20px rgba(16, 185, 129, 0.34), inset 0 1px 0 rgba(255,255,255,0.35);
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: linear-gradient(180deg, #6ee7b7 0%, #059669 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 #065f46, 0 14px 24px rgba(52, 211, 153, 0.5);
+    }
+
+    .btn-success:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #065f46;
+    }
+
+    .btn-outline {
+      background: linear-gradient(180deg, rgba(18, 46, 86, 0.85), rgba(10, 28, 54, 0.9));
+      color: var(--text-main);
+      border-color: var(--border-strong);
+      box-shadow: 0 4px 0 rgba(6, 20, 42, 0.9), inset 0 1px 0 rgba(186, 230, 253, 0.16);
+    }
+
+    html[data-theme="light"] .btn-outline {
+      background: linear-gradient(180deg, #ffffff, #eef6fc);
+      color: #0c4a6e;
+      box-shadow: 0 4px 0 #bfd7e8;
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--cyan);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(6, 20, 42, 0.9);
+    }
+
+    .btn-sm {
+      padding: 0.38rem 0.78rem;
+      font-size: 0.83rem;
+    }
+
+    /* ---------- Prediction Question Block ---------- */
+    .question-box {
+      margin-top: 1.15rem;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--cyan);
+      margin-bottom: 0.38rem;
+    }
+
+    .question-prompt {
+      margin: 0 0 0.88rem;
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.68rem;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.68rem;
+      text-align: left;
+      padding: 0.82rem 0.98rem;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: linear-gradient(180deg, rgba(16, 42, 78, 0.78), rgba(9, 26, 52, 0.88));
+      color: var(--text-main);
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(4, 15, 34, 0.85), inset 0 1px 0 rgba(186, 230, 253, 0.16);
+      transition: transform 0.14s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+
+    html[data-theme="light"] .option-btn {
+      background: linear-gradient(180deg, #ffffff, #f3f9fe);
+      box-shadow: 0 4px 0 #c9ddec;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--cyan);
+      background: linear-gradient(180deg, rgba(14, 74, 118, 0.55), rgba(8, 34, 68, 0.88));
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 rgba(6, 56, 92, 0.85), 0 10px 20px rgba(0, 229, 255, 0.18), inset 0 1px 0 rgba(186, 230, 253, 0.28);
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 rgba(6, 56, 92, 0.85);
+    }
+
+    html[data-theme="light"] .option-btn:hover:not(:disabled) {
+      background: #eef8ff;
+      box-shadow: 0 6px 0 #9ec9e6;
+    }
+
+    .option-btn.is-selected {
+      border-color: var(--cyan);
+      background: rgba(2, 132, 199, 0.28);
+      box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.25), 0 0 16px rgba(0, 229, 255, 0.18);
+    }
+
+    html[data-theme="light"] .option-btn.is-selected {
+      background: #e0f2fe;
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2);
+    }
+
+    .option-btn.is-correct {
+      border-color: var(--success-solid);
+      background: var(--success-bg);
+    }
+
+    .option-btn.is-wrong {
+      border-color: #f43f5e;
+      background: var(--error-bg);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-key {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.68rem;
+      height: 1.68rem;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid var(--border-strong);
+      color: var(--cyan-soft);
+      font-weight: 800;
+      font-size: 0.84rem;
+      flex-shrink: 0;
+    }
+
+    .option-btn.is-selected .opt-key {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      color: #031526;
+    }
+
+    html[data-theme="light"] .option-btn.is-selected .opt-key {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    .option-btn.is-correct .opt-key {
+      background: var(--success-solid);
+      border-color: var(--success-solid);
+      color: #ffffff;
+    }
+
+    .option-btn.is-wrong .opt-key {
+      background: #e11d48;
+      border-color: #e11d48;
+      color: #ffffff;
+    }
+
+    .opt-text {
+      line-height: 1.46;
+      padding-top: 0.08rem;
+      word-break: break-word;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      margin-top: 0.95rem;
+    }
+
+    /* ---------- Feedback & SGK Box ---------- */
+    .feedback-box {
+      margin-top: 1rem;
+      padding: 0.95rem 1.12rem;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+    }
+
+    .feedback-box.is-correct {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .feedback-box.is-wrong {
+      background: var(--error-bg);
+      border-color: var(--error-border);
+      color: var(--error-text);
+    }
+
+    .feedback-box.is-info {
+      background: var(--cyan-dim);
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .feedback-title {
+      font-weight: 800;
+      margin: 0 0 0.25rem;
+      font-size: 0.98rem;
+    }
+
+    .feedback-text {
+      margin: 0;
+      font-size: 0.94rem;
+    }
+
+    .sgk-box {
+      margin-top: 0.8rem;
+      padding: 0.88rem 1.05rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--cyan);
+      font-size: 0.92rem;
+      color: var(--text-main);
+    }
+
+    .sgk-box strong {
+      color: var(--cyan-soft);
+    }
+
+    /* ---------- Câu chốt (Signaling Gold Banner) ---------- */
+    .takeaway-box {
+      margin-top: 1.15rem;
+      padding: 1.02rem 1.25rem;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.16), rgba(234, 179, 8, 0.06));
+      border: 1.5px solid var(--signal-border);
+      box-shadow: 0 0 20px rgba(250, 204, 21, 0.12);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    html[data-theme="light"] .takeaway-box {
+      background: #fefce8;
+      box-shadow: none;
+    }
+
+    .takeaway-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #facc15;
+      display: block;
+      margin-bottom: 0.18rem;
+    }
+
+    html[data-theme="light"] .takeaway-label {
+      color: #a16207;
+    }
+
+    .takeaway-quote {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin: 0;
+      color: #fef08a;
+    }
+
+    html[data-theme="light"] .takeaway-quote {
+      color: #422006;
+    }
+
+    /* ---------- Stage 2: 7-Type 3D Lab Switchboard ---------- */
+    .type-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.52rem;
+      margin: 0.65rem 0 0.85rem;
+    }
+
+    .type-pill {
+      padding: 0.46rem 0.86rem;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      background: linear-gradient(180deg, rgba(18, 48, 88, 0.84), rgba(9, 26, 52, 0.94));
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(4, 16, 36, 0.9);
+      transition: transform 0.12s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+
+    html[data-theme="light"] .type-pill {
+      background: linear-gradient(180deg, #ffffff, #edf5fc);
+      box-shadow: 0 4px 0 #bed6e8;
+    }
+
+    .type-pill:hover {
+      border-color: var(--cyan);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 rgba(6, 56, 92, 0.85), 0 0 14px rgba(0, 229, 255, 0.26);
+    }
+
+    .type-pill:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(6, 56, 92, 0.85);
+    }
+
+    .type-pill.is-active {
+      background: linear-gradient(180deg, #22d3ee, #0284c7);
+      border-color: #a5f3fc;
+      color: #ffffff;
+      box-shadow: 0 4px 0 #075985, 0 0 18px rgba(0, 229, 255, 0.46);
+    }
+
+    .type-pill.is-visited:not(.is-active) {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .type-detail-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1.05rem;
+      font-size: 0.92rem;
+    }
+
+    /* ---------- Stage 4: 3-Bug Diagnostic Cards ---------- */
+    .bug-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.85rem;
+      margin-top: 0.95rem;
+    }
+
+    .bug-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.95rem;
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.58rem;
+    }
+
+    .bug-card.is-fixed {
+      border-color: var(--success-border);
+      background: var(--success-bg);
+    }
+
+    .bug-card.is-failed {
+      border-color: var(--error-border);
+      background: rgba(244, 63, 94, 0.08);
+    }
+
+    .bug-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+    }
+
+    .bug-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text-main);
+    }
+
+    .status-tag {
+      font-size: 0.73rem;
+      font-weight: 800;
+      padding: 0.16rem 0.54rem;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.2);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .status-tag.is-fixed {
+      background: var(--success-solid);
+      color: #ffffff;
+    }
+
+    .status-tag.is-failed {
+      background: #e11d48;
+      color: #ffffff;
+    }
+
+    .hint-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.38rem;
+      font-size: 0.85rem;
+    }
+
+    .hint-tier {
+      padding: 0.48rem 0.65rem;
+      border-radius: var(--radius-sm);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .hint-tier.is-answer {
+      background: var(--cyan-dim);
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+
+    /* ---------- Intro 3D Holographic Chamber Hero ---------- */
+    .hero-split {
+      display: grid;
+      grid-template-columns: 1.18fr 0.82fr;
+      gap: 1.4rem;
+      align-items: center;
+      perspective: 1100px;
+    }
+
+    .holo-chamber {
+      position: relative;
+      border-radius: var(--radius-lg);
+      border: 1.5px solid rgba(0, 229, 255, 0.52);
+      background:
+        radial-gradient(circle at var(--mx, 50%) var(--my, 42%), rgba(125, 211, 252, 0.28), rgba(0, 229, 255, 0.14) 38%, rgba(3, 10, 24, 0.94) 100%);
+      padding: 0.7rem;
+      box-shadow:
+        0 22px 46px rgba(0, 6, 22, 0.72),
+        0 7px 0 rgba(14, 116, 144, 0.62),
+        0 0 38px rgba(0, 229, 255, 0.24),
+        inset 0 1.5px 0 rgba(224, 249, 255, 0.36);
+      overflow: hidden;
+      transform: rotateY(-5deg) rotateX(3deg);
+      transform-style: preserve-3d;
+      transition: transform 0.2s ease-out, box-shadow 0.25s ease;
+    }
+
+    .holo-chamber:hover {
+      box-shadow:
+        0 26px 54px rgba(0, 6, 22, 0.78),
+        0 8px 0 rgba(0, 229, 255, 0.55),
+        0 0 46px rgba(0, 229, 255, 0.36),
+        inset 0 1.5px 0 rgba(224, 249, 255, 0.48);
+    }
+
+    html[data-theme="light"] .holo-chamber {
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 42%), #114772, #071f38 92%);
+      border-color: #0284c7;
+    }
+
+    .holo-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .holo-spin-slow {
+      transform-origin: 190px 132px;
+      animation: spinSlow 24s linear infinite;
+    }
+
+    .holo-spin-rev {
+      transform-origin: 190px 132px;
+      animation: spinRev 18s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes spinRev {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .holo-spin-slow, .holo-spin-rev, .led-dot, .btn-run.is-ready-pulse {
+        animation: none !important;
+      }
+    }
+
+    .meta-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin: 0.9rem 0 1.05rem;
+    }
+
+    .meta-chip {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.26rem 0.68rem;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .intro-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 1.1rem;
+      margin-top: 1.1rem;
+    }
+
+    .info-panel {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+    }
+
+    .info-panel h3 {
+      margin: 0 0 0.55rem;
+      font-size: 0.98rem;
+      color: var(--cyan-soft);
+      letter-spacing: 0.01em;
+    }
+
+    .info-panel ul {
+      margin: 0;
+      padding-left: 1.2rem;
+    }
+
+    .info-panel li + li {
+      margin-top: 0.36rem;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem;
+      margin-top: 0.85rem;
+    }
+
+    .text-field label {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 0.28rem;
+    }
+
+    .text-field input,
+    .text-field textarea {
+      width: 100%;
+      padding: 0.58rem 0.78rem;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      color: var(--text-main);
+    }
+
+    .text-field input::placeholder,
+    .text-field textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    .text-field textarea {
+      min-height: 118px;
+      resize: vertical;
+      line-height: 1.58;
+    }
+
+    .privacy-note {
+      margin-top: 0.85rem;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.82rem;
+    }
+
+    /* ---------- Summary KPIs & Tables ---------- */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.9rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .kpi-card {
+      background: linear-gradient(180deg, rgba(16, 48, 88, 0.78), rgba(7, 22, 46, 0.9));
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 1.05rem;
+      text-align: center;
+      box-shadow: 0 12px 26px rgba(0, 6, 20, 0.54), 0 5px 0 rgba(12, 74, 110, 0.65), inset 0 1.5px 0 rgba(186, 230, 253, 0.25);
+      transition: transform 0.18s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-3px);
+    }
+
+    html[data-theme="light"] .kpi-card {
+      background: linear-gradient(180deg, #ffffff, #f2f8fd);
+      box-shadow: 0 8px 18px rgba(15, 45, 75, 0.08), 0 4px 0 #c5dced;
+    }
+
+    .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--cyan);
+      line-height: 1.2;
+      text-shadow: 0 0 14px rgba(0, 229, 255, 0.32);
+    }
+
+    html[data-theme="light"] .kpi-value {
+      text-shadow: none;
+    }
+
+    .kpi-label {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      margin-top: 0.25rem;
+    }
+
+    .summary-takeaways {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.78rem;
+      margin-top: 0.75rem;
+    }
+
+    .summary-takeaway-item {
+      padding: 0.88rem 1.05rem;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.14), rgba(234, 179, 8, 0.05));
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      border-left: 4px solid #facc15;
+    }
+
+    html[data-theme="light"] .summary-takeaway-item {
+      background: #fefce8;
+      border-color: #fde047;
+      border-left-color: #ca8a04;
+    }
+
+    .summary-takeaway-item small {
+      display: block;
+      font-weight: 800;
+      color: #facc15;
+      text-transform: uppercase;
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+    }
+
+    html[data-theme="light"] .summary-takeaway-item small {
+      color: #a16207;
+    }
+
+    .summary-takeaway-item strong {
+      color: #fef08a;
+      font-size: 0.96rem;
+    }
+
+    html[data-theme="light"] .summary-takeaway-item strong {
+      color: #422006;
+    }
+
+    .review-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-top: 0.65rem;
+    }
+
+    .review-table th,
+    .review-table td {
+      border: 1px solid var(--border);
+      padding: 0.58rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .review-table th {
+      background: rgba(2, 132, 199, 0.16);
+      color: var(--cyan-soft);
+      font-weight: 700;
+    }
+
+    html[data-theme="light"] .review-table th {
+      background: #edf4fa;
+      color: #0c4a6e;
+    }
+
+    /* ---------- Modal (Bảng 12.1 SGK) ---------- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(2, 8, 20, 0.72);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop[hidden] {
+      display: none;
+    }
+
+    .modal-dialog {
+      background: var(--bg-surface-solid);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      max-width: 800px;
+      width: 100%;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 28px rgba(0, 229, 255, 0.2);
+      overflow: hidden;
+    }
+
+    .modal-head {
+      background: linear-gradient(90deg, #082342, #0c3963);
+      color: #ffffff;
+      padding: 0.9rem 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 1.02rem;
+    }
+
+    .modal-body {
+      padding: 1.1rem 1.2rem;
+      overflow-y: auto;
+    }
+
+    .toast {
+      position: fixed;
+      top: 4.7rem;
+      right: 1.25rem;
+      z-index: 90;
+      background: rgba(4, 18, 38, 0.96);
+      color: #e0f9ff;
+      border: 1.5px solid var(--cyan);
+      padding: 0.65rem 1.05rem;
+      border-radius: var(--radius-md);
+      font-size: 0.87rem;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(0, 229, 255, 0.26);
+      max-width: calc(100vw - 2.5rem);
+    }
+
+    html[data-theme="light"] .toast {
+      background: #0c3b5e;
+      color: #ffffff;
+      border-color: #0284c7;
+    }
+
+    .toast[hidden] {
+      display: none;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 1.15rem 0;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.87rem;
+    }
+
+    /* ---------- Responsive (UDL: dùng mượt trên điện thoại) ---------- */
+    @media (max-width: 940px) {
+      .lab-grid,
+      .hero-split,
+      .intro-grid,
+      .bug-list,
+      .kpi-grid,
+      .summary-takeaways {
+        grid-template-columns: 1fr;
+      }
+
+      .cycle-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .lab-online-pill {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        position: static;
+      }
+
+      .toast {
+        top: auto;
+        bottom: 1rem;
+        left: 1rem;
+        right: 1rem;
+        text-align: center;
+      }
+
+      .container {
+        padding: 1rem 0.75rem 2.5rem;
+      }
+
+      .card {
+        padding: 1rem;
+      }
+
+      .options-grid,
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+
+      .stage-title {
+        font-size: 1.24rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="lab-backdrop" aria-hidden="true">
+    <div class="lab-horizon"></div>
+    <div class="lab-floor-3d"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- ==================== THANH ĐIỀU KHIỂN TRÊN CÙNG ==================== -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-emblem" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" stroke="#00e5ff" stroke-width="1.6" fill="rgba(0,229,255,0.12)"/>
+              <path d="M9 9.5L6.5 12L9 14.5M15 9.5L17.5 12L15 14.5M13 8.5L11 15.5" stroke="#e0faff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1 class="brand-title">Phòng thí nghiệm <span>Biểu mẫu</span>: Đoán – Chạy – Giải thích</h1>
+            <p class="brand-sub">Tin học 12 KNTT · Bài 12: Tạo biểu mẫu (Hoạt động 2.2, SGK tr.67–69)</p>
+          </div>
+        </div>
+        <div class="topbar-tools">
+          <span class="lab-online-pill" title="Chạy cục bộ không cần mạng"><span class="led-dot"></span>LAB 3D READY</span>
+          <button type="button" class="tool-btn" id="lab-open-ref" aria-haspopup="dialog">
+            Bảng 12.1 (SGK)
+          </button>
+          <button type="button" class="tool-btn" id="lab-sound-toggle" aria-pressed="true" title="Bật/tắt âm thanh phản hồi đúng - sai">
+            🔊 Âm thanh
+          </button>
+          <button type="button" class="tool-btn" id="lab-theme-toggle" title="Đổi giao diện Phòng Lab tối / Chế độ Sáng">
+            ☀ Chế độ Sáng
+          </button>
+          <div class="font-controls" role="group" aria-label="Điều chỉnh cỡ chữ">
+            <button type="button" id="lab-font-dec" title="Thu nhỏ chữ" aria-label="Thu nhỏ chữ">A-</button>
+            <button type="button" id="lab-font-reset" title="Cỡ chữ mặc định" aria-label="Cỡ chữ mặc định" aria-pressed="true">A</button>
+            <button type="button" id="lab-font-inc" title="Phóng to chữ" aria-label="Phóng to chữ">A+</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== THANH TIẾN ĐỘ (SEGMENTING) ==================== -->
+    <nav class="stepper-bar" aria-label="Tiến độ học liệu">
+      <div class="stepper-inner" id="lab-stepper"></div>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="lab-progress-fill" style="width: 0%;"></div>
+      </div>
+    </nav>
+
+    <!-- ==================== NỘI DUNG CHÍNH ==================== -->
+    <main class="container" id="lab-main" aria-live="polite"></main>
+  </div>
+
+  <!-- ==================== MODAL TRA CỨU BẢNG 12.1 ==================== -->
+  <div class="modal-backdrop" id="lab-ref-modal" hidden role="dialog" aria-modal="true" aria-labelledby="lab-ref-title">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h2 id="lab-ref-title">Bảng 12.1 – Các kiểu thông dụng của thẻ input (SGK tr.68)</h2>
+        <button type="button" class="tool-btn" id="lab-close-ref" aria-label="Đóng bảng tra cứu">Đóng ✕</button>
+      </div>
+      <div class="modal-body" id="lab-ref-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== THÔNG BÁO NHANH ==================== -->
+  <div class="toast" id="lab-toast" hidden role="status" aria-live="polite"></div>
+
+  <script>
+    /* =========================================================================
+       1. DỮ LIỆU HỌC LIỆU (GV CÓ THỂ CHỈNH SỬA TRỰC TIẾP TRONG PHẦN NÀY)
+       ========================================================================= */
+    const LAB_DATA = {
+      meta: {
+        title: "Phòng thí nghiệm Biểu mẫu: Đoán – Chạy – Giải thích",
+        course: "Tin học 12 KNTT – Bài 12: Tạo biểu mẫu (Hoạt động 2.2, SGK tr.67–69)",
+        author: "SV Phan Phi Phú – Học phần Đào tạo điện tử và Ứng dụng (Bài tập A2.3)"
+      },
+
+      table12_1: [
+        {
+          type: "text",
+          desc: "Tạo trường nhập văn bản một dòng.",
+          examples: ["Họ tên", "Địa chỉ", "Tên món ăn"],
+          snippet: '<label for="o1">Ô thử:</label>\n<input type="text" id="o1" name="oThu">'
+        },
+        {
+          type: "password",
+          desc: "Tạo trường nhập mật khẩu: nhập văn bản nhưng bị che bằng dấu chấm để tránh người bên cạnh nhìn trộm.",
+          examples: ["Mật khẩu đăng nhập", "Mã PIN", "Mật khẩu Wi-Fi"],
+          snippet: '<label for="o1">Ô thử:</label>\n<input type="password" id="o1" name="oThu">'
+        },
+        {
+          type: "radio",
+          desc: "Ô chọn một giá trị duy nhất trong các ô cùng thuộc tính name.",
+          examples: ["Giới tính", "Kích cỡ (Nhỏ/Lớn)", "Tổ hợp môn"],
+          snippet: '<label for="o1">Ô thử:</label>\n<input type="radio" id="o1" name="oThu" value="chon">'
+        },
+        {
+          type: "checkbox",
+          desc: "Ô lựa chọn giá trị có hoặc không (có thể chọn nhiều mục).",
+          examples: ["Môn thi", "Sở thích", "Món ăn kèm"],
+          snippet: '<label for="o1">Ô thử:</label>\n<input type="checkbox" id="o1" name="oThu" value="chon">'
+        },
+        {
+          type: "button",
+          desc: "Tạo nút bấm thông thường (không gửi biểu mẫu); chữ hiển thị trên nút đặt ở thuộc tính value.",
+          examples: ["Quên mật khẩu", "Xem lại", "Hủy"],
+          snippet: '<label for="o1">Ô thử:</label>\n<input type="button" id="o1" name="oThu" value="Nút bấm">'
+        },
+        {
+          type: "file",
+          desc: "Tạo nút cho phép người dùng chọn tệp từ máy và tải lên máy chủ.",
+          examples: ["Ảnh đại diện", "Bài nộp", "Hồ sơ"],
+          snippet: '<label for="o1">Ô thử:</label>\n<input type="file" id="o1" name="oThu">'
+        },
+        {
+          type: "submit",
+          desc: "Tạo nút gửi thông tin biểu mẫu đến máy chủ (theo đường dẫn ghi ở thuộc tính action của thẻ form).",
+          examples: ["Đăng kí", "Gửi đơn hàng", "Đăng nhập"],
+          snippet: '<label for="o1">Ô thử:</label>\n<input type="submit" id="o1" name="oThu" value="Gửi thông tin">'
+        }
+      ],
+
+      questions: {
+        s1_q1: {
+          shortLabel: "Chặng 1 – Nháy vào nhãn label",
+          prompt: 'Chạy đoạn mã rồi nháy chuột vào chữ “Họ tên:”. Điều gì xảy ra?',
+          correct: "C",
+          options: [
+            {
+              key: "A",
+              text: 'Con trỏ không vào ô nhập vì for="ten" khác với name="hoTen"',
+              feedback: 'Rất nhiều bạn hay nhầm <code>for</code> nối với <code>name</code>! Thực tế, <code>for</code> của <code>label</code> luôn khớp theo <strong><code>id</code></strong> của <code>input</code> (đều là <code>"ten"</code>), còn <code>name="hoTen"</code> dùng khi gửi dữ liệu. Hãy chạy thử và nháy vào chữ “Họ tên:” để kiểm chứng.'
+            },
+            {
+              key: "B",
+              text: 'Con trỏ nhảy vào ô nhập và chữ “Họ tên:” tự động được điền sẵn vào ô',
+              feedback: 'Gần đúng ở vế đầu! Nháy vào nhãn đúng là đưa con trỏ vào ô nhập, nhưng <code>label</code> chỉ là nhãn bên ngoài, <strong>không</strong> tự điền chữ vào trong ô (muốn điền sẵn phải dùng thuộc tính <code>value</code>).'
+            },
+            {
+              key: "C",
+              text: "Con trỏ nhảy vào ô nhập bên cạnh để gõ ngay, không thay đổi nội dung ô",
+              feedback: 'Chính xác! Vì <code>for="ten"</code> của <code>label</code> trùng khớp với <code>id="ten"</code> của <code>input</code>, nháy vào nhãn sẽ chuyển ngay con trỏ vào ô nhập mà không thay đổi nội dung bên trong.'
+            },
+            {
+              key: "D",
+              text: "Không có gì xảy ra, phải nháy trực tiếp vào trong khung ô nhập mới đặt được con trỏ",
+              feedback: 'Nhiều bạn nghĩ nhãn chỉ là chữ trang trí! Nhưng ở đây thẻ <code>label</code> có <code>for="ten"</code> liên kết đúng với <code>id="ten"</code> của ô nhập. Hãy chạy thử và nháy vào chữ “Họ tên:” để kiểm chứng.'
+            }
+          ],
+          sgk: '<code>label</code> định nghĩa nhãn cho vùng nhập; giá trị <code>for</code> phải trùng <code>id</code> của <code>input</code> thì nhãn mới gắn với ô. <code>input</code> là thẻ đơn; <code>name</code> dùng khi gửi dữ liệu; <code>type</code> quy định loại dữ liệu. (SGK tr.67–68)'
+        },
+
+        s2_q1: {
+          shortLabel: 'Chặng 2 (1) – Gõ vào type="password"',
+          prompt: 'Ô này có <code>type="password"</code>. Khi gõ chữ <code>abc</code> vào ô, điều gì xảy ra?',
+          correct: "A",
+          options: [
+            {
+              key: "A",
+              text: "Hiển thị ••• (che bằng dấu chấm) ngay khi gõ, nhưng dữ liệu thật bên trong vẫn là abc",
+              feedback: 'Chính xác! Theo Bảng 12.1, <code>type="password"</code> chỉ che cách hiển thị thành dấu chấm để tránh người bên cạnh nhìn trộm, còn chuỗi dữ liệu thật bên trong vẫn là <code>abc</code>.'
+            },
+            {
+              key: "B",
+              text: "Hiển thị abc trong lúc đang gõ, chỉ chuyển thành ••• sau khi bấm Enter hoặc rời khỏi ô",
+              feedback: 'Không đúng! Trên trình duyệt máy tính, <code>type="password"</code> che ngay từng kí tự thành dấu chấm ngay khi vừa gõ chứ không đợi bấm Enter. Hãy chạy thử và gõ <code>abc</code> để kiểm chứng.'
+            },
+            {
+              key: "C",
+              text: "Hiển thị ••• và trình duyệt tự động đổi vĩnh viễn dữ liệu thành kí tự ••• thay cho abc",
+              feedback: 'Hiểu lầm rất phổ biến! Dấu chấm chỉ là lớp <strong>che hiển thị</strong> trên màn hình, không làm biến mất hay đổi dữ liệu gốc; giá trị thật của ô vẫn là chuỗi <code>abc</code>.'
+            },
+            {
+              key: "D",
+              text: 'Hiển thị abc bình thường vì mới khai báo type="password", chưa thêm thuộc tính ẩn chữ',
+              feedback: 'Không cần thêm thuộc tính nào khác! Bản thân <code>type="password"</code> đã tự quy định trình duyệt che toàn bộ kí tự nhập vào. Hãy chạy thử và gõ <code>abc</code> xem ngay.'
+            }
+          ],
+          sgk: 'Thuộc tính <code>type</code> xác định kiểu dữ liệu và cách hiển thị của phần tử <code>input</code>. Theo Bảng 12.1 (SGK tr.68), <code>type="password"</code> tạo trường nhập mật khẩu có che kí tự để bảo vệ thông tin riêng tư.'
+        },
+
+        s2_q2: {
+          shortLabel: 'Chặng 2 (2) – Nút “Quên mật khẩu”',
+          prompt: '(Câu hỏi 2 SGK tr.69) Câu lệnh nào thêm đúng nút bấm thông thường có chữ “Quên mật khẩu” vào biểu mẫu?',
+          correct: "D",
+          options: [
+            {
+              key: "A",
+              code: '<input type="submit" value="Quên mật khẩu">',
+              feedback: 'Rất sát đáp án, nhưng <code>type="submit"</code> là nút <strong>gửi biểu mẫu</strong> đi. Nút “Quên mật khẩu” không gửi biểu mẫu nên phải dùng <code>type="button"</code>.'
+            },
+            {
+              key: "B",
+              code: '<input type="button" name="Quên mật khẩu">',
+              feedback: 'Cẩn thận nhầm giữa <code>name</code> và <code>value</code>! Thuộc tính <code>name</code> chỉ đặt tên tham chiếu dữ liệu chứ <strong>không</strong> hiện chữ lên nút (nút sẽ trống trơn). Chữ trên nút phải đặt ở <code>value</code>.'
+            },
+            {
+              key: "C",
+              code: '<input type="button">Quên mật khẩu</input>',
+              feedback: 'Rất dễ nhầm với thẻ đôi <code>&lt;button&gt;...&lt;/button&gt;</code>! Thẻ <code>input</code> là <strong>thẻ đơn</strong>, không có thẻ đóng; chữ trên nút phải đặt trong thuộc tính <code>value</code>.'
+            },
+            {
+              key: "D",
+              code: '<input type="button" value="Quên mật khẩu">',
+              feedback: 'Chính xác! Theo Bảng 12.1, <code>type="button"</code> tạo nút bấm thông thường và chữ hiển thị trên nút đặt ở thuộc tính <code>value</code>.'
+            }
+          ]
+        },
+
+        s3_q1: {
+          shortLabel: "Chặng 3 (1) – Hai ô radio khác name",
+          prompt: 'Hai ô radio có <code>name="size"</code> và <code>name="size2"</code>. Khi bấm chọn Nhỏ rồi bấm tiếp Lớn, điều gì xảy ra?',
+          correct: "B",
+          options: [
+            {
+              key: "A",
+              text: "Chỉ Lớn được chọn, ô Nhỏ tự bỏ chọn vì cả hai nằm chung trong một thẻ <form>",
+              feedback: 'Nằm chung một <code>&lt;form&gt;</code> không gộp các ô radio thành một nhóm! Trình duyệt chỉ gom nhóm theo thuộc tính <strong><code>name</code> giống nhau</strong>. Ở đây <code>size</code> khác <code>size2</code>, hãy chạy thử để thấy tận mắt.'
+            },
+            {
+              key: "B",
+              text: "Cả hai ô Nhỏ và Lớn cùng được chọn một lúc vì hai ô có thuộc tính name khác nhau",
+              feedback: 'Chính xác! Các ô radio chỉ “loại trừ nhau” khi có <strong>cùng <code>name</code></strong> (cùng nhóm). Khác <code>name</code> nghĩa là hai nhóm độc lập nên chọn được cả hai.'
+            },
+            {
+              key: "C",
+              text: 'Chỉ chọn được ô Nhỏ, còn ô Lớn không chọn được vì name="size2" khác ô đầu tiên',
+              feedback: 'Không đúng! Ô có <code>name="size2"</code> vẫn hoạt động hoàn toàn bình thường như một nhóm radio riêng biệt, không hề bị khóa. Hãy chạy thử để kiểm chứng.'
+            },
+            {
+              key: "D",
+              text: 'Chỉ Lớn được chọn, ô Nhỏ tự bỏ chọn vì cả hai đều có type="radio" và value khác nhau',
+              feedback: '<code>type="radio"</code> chỉ tạo nút chọn tròn, còn <code>value</code> chỉ quy định giá trị gửi đi. Thứ duy nhất ràng buộc “chỉ chọn 1” giữa các ô radio là <strong>cùng <code>name</code></strong>.'
+            }
+          ],
+          sgk: 'Theo Bảng 12.1 (SGK tr.68), kiểu <code>radio</code> chỉ cho phép chọn một giá trị duy nhất trong các ô có <strong>cùng thuộc tính <code>name</code></strong>. Mỗi ô <code>radio</code> và <code>checkbox</code> cần thêm thuộc tính <code>value</code> để ghi nhận giá trị gửi đi.'
+        },
+
+        s3_q2: {
+          shortLabel: 'Chặng 3 (2) – Xóa value của radio',
+          prompt: 'Thử nghiệm 2: Nếu xóa <code>value="nho"</code> ở ô Nhỏ rồi chọn Nhỏ và bấm Gửi, dữ liệu gửi đi là gì?',
+          correct: "C",
+          options: [
+            {
+              key: "A",
+              text: 'size = nho (trình duyệt tự lấy id="nho" hoặc chữ ở nhãn <label> làm giá trị gửi đi)',
+              feedback: 'Rất nhiều bạn nghĩ trình duyệt tự lấy <code>id="nho"</code> hay chữ ở <code>label</code>! Thực tế trình duyệt không làm vậy; thiếu <code>value</code> nó sẽ gửi một giá trị mặc định khác. Hãy xóa <code>value="nho"</code> và bấm Gửi để kiểm chứng.'
+            },
+            {
+              key: "B",
+              text: 'size = "" (vẫn gửi tên trường size nhưng giá trị đi kèm để trống)',
+              feedback: 'Gần giống cơ chế của ô <code>text</code>, nhưng với <code>radio</code> và <code>checkbox</code>, trình duyệt không gửi chuỗi rỗng mà gửi mặc định <strong><code>on</code></strong>. Hãy thử xóa <code>value="nho"</code> và bấm Gửi để xem tận mắt.'
+            },
+            {
+              key: "C",
+              text: 'size = on (trình duyệt gửi giá trị mặc định "on", không biết em đã chọn ô nào)',
+              feedback: 'Chính xác! Khi thiếu <code>value</code>, trình duyệt gửi giá trị mặc định <strong><code>on</code></strong> nên không phân biệt được đã chọn Nhỏ hay Lớn. Vì vậy mỗi ô <code>radio</code>, <code>checkbox</code> luôn cần <code>value</code>.'
+            },
+            {
+              key: "D",
+              text: "Không gửi mục size nào đi vì trình duyệt bỏ qua ô radio bị thiếu thuộc tính value",
+              feedback: 'Thiếu <code>name</code> mới không gửi; còn ở đây ô vẫn có <code>name="size"</code> nên trình duyệt <strong>vẫn gửi đi</strong>, chỉ là giá trị gửi đi bị biến thành mặc định vô nghĩa (<code>on</code>).'
+            }
+          ]
+        },
+
+        s4_q1: {
+          shortLabel: "Chặng 4 – Dữ liệu không được gửi đi",
+          prompt: 'Trước khi chạy: giả sử điền đủ Họ tên, Email, chọn Kích cỡ rồi bấm Gửi đơn hàng. Mục nào KHÔNG được gửi đi?',
+          correct: "C",
+          options: [
+            {
+              key: "A",
+              text: 'Email — vì thuộc tính for="mail" của nhãn không khớp với id="email" của ô nhập',
+              feedback: 'Rất tinh mắt khi phát hiện lỗi lệch <code>for</code>–<code>id</code> ở Email! Nhưng lỗi đó chỉ làm nháy vào nhãn không nhảy vào ô; vì ô Email <strong>vẫn có <code>name="email"</code></strong> nên dữ liệu Email vẫn được gửi đi bình thường.'
+            },
+            {
+              key: "B",
+              text: 'Kích cỡ — vì hai ô radio có name="size1" và name="size2" khác nhau nên bị xung đột',
+              feedback: 'Đúng là Kích cỡ đang có lỗi khác <code>name</code>, nhưng lỗi đó khiến chọn được cả hai ô chứ không ngăn gửi dữ liệu (cả <code>size1</code> và <code>size2</code> đều có <code>name</code> nên vẫn được gửi đi).'
+            },
+            {
+              key: "C",
+              text: 'Họ tên — vì thẻ <input type="text" id="ten"> không có thuộc tính name',
+              feedback: 'Chính xác! Dù ô Họ tên có <code>id="ten"</code> và <code>label</code> khớp hoàn toàn, nhưng vì <strong>thiếu thuộc tính <code>name</code></strong> nên trình duyệt hoàn toàn không gửi dữ liệu Họ tên đi!'
+            },
+            {
+              key: "D",
+              text: 'Cả Họ tên và Email — vì Họ tên thiếu name, còn Email bị lệch for với id',
+              feedback: 'Em đã soi ra đúng 2 lỗi, nhưng chỉ <strong>thiếu <code>name</code></strong> (ô Họ tên) mới khiến dữ liệu biến mất khi gửi; còn ô Email vẫn có <code>name="email"</code> nên vẫn gửi được. Hãy chạy thử và bấm Gửi để kiểm chứng!'
+            }
+          ]
+        }
+      },
+
+      stage1: {
+        initialCode:
+`<form>
+  <label for="ten">Họ tên:</label>
+  <input type="text" id="ten" name="hoTen">
+</form>`,
+        signalRegex: /\b(?:for|id)="[^"]*"/g,
+        signalLabel: 'Tô màu thuộc tính đang xét: for và id',
+        takeaway: 'For với id là một cặp – phải giống nhau.'
+      },
+
+      stage2: {
+        initialCode:
+`<label for="o1">Ô thử:</label>
+<input type="password" id="o1" name="oThu">`,
+        signalRegex: /\btype="[^"]*"/g,
+        signalLabel: 'Tô màu thuộc tính đang xét: type',
+        takeaway: 'Muốn ô kiểu gì, đổi type.'
+      },
+
+      stage3: {
+        initialCode:
+`<form>
+  Kích cỡ:
+  <input type="radio" id="nho" name="size" value="nho">
+  <label for="nho">Nhỏ</label>
+  <input type="radio" id="lon" name="size2" value="lon">
+  <label for="lon">Lớn</label>
+  <input type="submit" value="Gửi">
+</form>`,
+        signalRegex: /\bname="[^"]*"/g,
+        signalLabel: 'Tô màu thuộc tính đang xét: name',
+        takeaway: 'Radio thì nhớ: cùng name, thêm value.'
+      },
+
+      stage4: {
+        initialCode:
+`<form>
+  <label for="ten">Họ tên:</label>
+  <input type="text" id="ten">
+  <label for="mail">Email:</label>
+  <input type="text" id="email" name="email">
+  Kích cỡ:
+  <input type="radio" id="nho" name="size1" value="nho">
+  <label for="nho">Nhỏ</label>
+  <input type="radio" id="lon" name="size2" value="lon">
+  <label for="lon">Lớn</label>
+  <input type="submit" value="Gửi đơn hàng">
+</form>`,
+        takeaway: 'Soi biểu mẫu nhớ 3 lỗi thường gặp: thiếu name, lệch for–id và radio khác name.',
+        bugs: [
+          {
+            id: "missingName",
+            labelHidden: "Lỗi #1",
+            labelSolved: "Ô Họ tên đã có thuộc tính name",
+            hint1: "Bấm Gửi đơn hàng: mục thông tin nào biến mất trong bảng Dữ liệu gửi đi?",
+            hint2: "So từng thẻ <input>: ô nhập nào đang không có thuộc tính name?",
+            answer: 'Thêm <code>name="hoTen"</code> vào thẻ <code>&lt;input type="text" id="ten"&gt;</code>.'
+          },
+          {
+            id: "labelMismatch",
+            labelHidden: "Lỗi #2",
+            labelSolved: "Các nhãn label đã khớp for với id của ô nhập",
+            hint1: 'Nháy chuột lần lượt vào từng nhãn (Họ tên, Email, Nhỏ, Lớn): nhãn nào “không ăn”?',
+            hint2: "So giá trị thuộc tính for của nhãn Email với thuộc tính id của ô nhập Email.",
+            answer: 'Sửa <code>for="mail"</code> thành <code>for="email"</code> để trùng với <code>id="email"</code>.'
+          },
+          {
+            id: "radioDiffName",
+            labelHidden: "Lỗi #3",
+            labelSolved: "Hai ô radio đã dùng chung một name",
+            hint1: "Bấm chọn Nhỏ rồi bấm chọn Lớn: chuyện gì xảy ra?",
+            hint2: "So thuộc tính name của hai ô radio Nhỏ và Lớn.",
+            answer: 'Đặt cùng <code>name="size"</code> cho cả hai ô radio.'
+          }
+        ]
+      }
+    };
+
+    /* =========================================================================
+       2. TRẠNG THÁI ỨNG DỤNG (CHẠY CỤC BỘ TRONG BỘ NHỚ TRÌNH DUYỆT)
+       ========================================================================= */
+    function createInitialState() {
+      return {
+        currentView: "intro",
+        studentName: "",
+        studentClass: "",
+        fontScale: 1,
+        theme: "lab",
+        soundEnabled: true,
+
+        predictions: {
+          s1_q1: { selected: null, locked: false, firstAttempt: null, firstCorrect: null },
+          s2_q1: { selected: null, locked: false, firstAttempt: null, firstCorrect: null },
+          s2_q2: { selected: null, locked: false, firstAttempt: null, firstCorrect: null },
+          s3_q1: { selected: null, locked: false, firstAttempt: null, firstCorrect: null },
+          s3_q2: { selected: null, locked: false, firstAttempt: null, firstCorrect: null },
+          s4_q1: { selected: null, locked: false, firstAttempt: null, firstCorrect: null }
+        },
+
+        stage1: {
+          hasRunInitial: false,
+          code: LAB_DATA.stage1.initialCode,
+          expModified: false,
+          expMsg: "",
+          expMsgType: "",
+          expCheckAnswer: null,
+          expCheckCorrect: false,
+          completed: false
+        },
+
+        stage2: {
+          hasRunInitial: false,
+          code: LAB_DATA.stage2.initialCode,
+          activeType: "password",
+          exploredTypes: ["password"],
+          showExamples: false,
+          completed: false
+        },
+
+        stage3: {
+          hasRunInitial: false,
+          code: LAB_DATA.stage3.initialCode,
+          exp1Passed: false,
+          exp1Msg: "",
+          exp1MsgType: "",
+          exp2Verified: false,
+          completed: false
+        },
+
+        stage4: {
+          hasRunInitial: false,
+          code: LAB_DATA.stage4.initialCode,
+          checkedOnce: false,
+          errorsFixed: { missingName: false, labelMismatch: false, radioDiffName: false },
+          errorNotes: { missingName: "", labelMismatch: "", radioDiffName: "" },
+          hintLevel: { missingName: 0, labelMismatch: 0, radioDiffName: 0 },
+          completed: false
+        },
+
+        reflection: ""
+      };
+    }
+
+    let state = createInitialState();
+
+    const VIEWS = [
+      { id: "intro", label: "Mở đầu", short: "0" },
+      { id: "stage1", label: "Chặng 1: label & input", short: "1" },
+      { id: "stage2", label: "Chặng 2: Đổi type", short: "2" },
+      { id: "stage3", label: "Chặng 3: radio", short: "3" },
+      { id: "stage4", label: "Chặng 4: Sửa 3 lỗi", short: "4" },
+      { id: "summary", label: "Tổng kết", short: "✓" }
+    ];
+
+    /* =========================================================================
+       3. HÀM TIỆN ÍCH: THOÁT HTML, TÔ MÀU SIGNALING, PHÂN TÍCH DOM AN TOÀN
+       ========================================================================= */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function highlightLine(rawLine, signalRegex) {
+      const marks = [];
+      if (signalRegex) {
+        const rx = new RegExp(signalRegex.source, signalRegex.flags);
+        let m;
+        while ((m = rx.exec(rawLine)) !== null) {
+          marks.push({ start: m.index, end: m.index + m[0].length });
+          if (m[0].length === 0) break;
+        }
+      }
+      return colorizeHtmlRaw(rawLine, marks.length ? marks : null);
+    }
+
+    function colorizeHtmlRaw(line, marks) {
+      let out = "";
+      let i = 0;
+
+      function isMarkedStart(idx) {
+        return marks && marks.find(m => m.start === idx);
+      }
+
+      while (i < line.length) {
+        const hit = isMarkedStart(i);
+        if (hit) {
+          out += `<mark class="signal-mark">${escapeHtml(line.slice(hit.start, hit.end))}</mark>`;
+          i = hit.end;
+          continue;
+        }
+
+        const ch = line[i];
+        if (ch === "<") {
+          const tagMatch = line.slice(i).match(/^<\/?[\w-]+/);
+          if (tagMatch) {
+            out += `<span class="tok-tag">${escapeHtml(tagMatch[0])}</span>`;
+            i += tagMatch[0].length;
+            continue;
+          }
+        }
+        if (ch === ">") {
+          out += `<span class="tok-tag">&gt;</span>`;
+          i++;
+          continue;
+        }
+
+        const attrMatch = line.slice(i).match(/^([\w-]+)(=)("[^"]*"|'[^']*')/);
+        if (attrMatch) {
+          const endIdx = i + attrMatch[0].length;
+          const overlapsMark = marks && marks.some(m => m.start < endIdx && m.end > i);
+          if (!overlapsMark) {
+            out += `<span class="tok-attr">${escapeHtml(attrMatch[1])}</span><span class="tok-punct">=</span><span class="tok-val">${escapeHtml(attrMatch[3])}</span>`;
+            i = endIdx;
+            continue;
+          }
+        }
+
+        out += escapeHtml(ch);
+        i++;
+      }
+
+      return out;
+    }
+
+    function renderCodeViewer(code, signalRegex) {
+      const lines = code.split("\n");
+      return `<div class="code-box" role="region" aria-label="Đoạn mã HTML">${
+        lines.map((ln, idx) =>
+          `<div class="code-line"><span class="line-no">${idx + 1}</span><span>${highlightLine(ln, signalRegex)}</span></div>`
+        ).join("")
+      }</div>`;
+    }
+
+    function sanitizeStudentHtml(rawHtml) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(rawHtml, "text/html");
+      const forbidden = doc.body.querySelectorAll("script, iframe, object, embed, link, style, meta, base");
+      forbidden.forEach(el => el.remove());
+
+      const allEls = doc.body.querySelectorAll("*");
+      allEls.forEach(el => {
+        Array.from(el.attributes).forEach(attr => {
+          const name = attr.name.toLowerCase();
+          const val = (attr.value || "").trim().toLowerCase();
+          if (name.startsWith("on")) {
+            el.removeAttribute(attr.name);
+          } else if ((name === "href" || name === "src" || name === "action") && val.startsWith("javascript:")) {
+            el.removeAttribute(attr.name);
+          }
+        });
+      });
+
+      return doc.body;
+    }
+
+    /* =========================================================================
+       4. BỘ CHẠY BIỂU MẪU THẬT TRONG SHADOW DOM (CÔ LẬP ID & CSS)
+       ========================================================================= */
+    function mountLivePreview(containerEl, rawHtml, options = {}) {
+      const {
+        stageId = "",
+        revealReason = true,
+        observeEl = null,
+        dataPanelEl = null,
+        onSubmitData = null
+      } = options;
+
+      const shadow = containerEl.shadowRoot || containerEl.attachShadow({ mode: "open" });
+      shadow.innerHTML = "";
+
+      const style = document.createElement("style");
+      style.textContent = `
+        :host {
+          display: block;
+          font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+          color: #102438;
+          line-height: 1.85;
+          font-size: 0.96rem;
+        }
+        form {
+          display: block;
+          margin: 0;
+        }
+        label {
+          cursor: pointer;
+          padding: 2px 5px;
+          border-radius: 4px;
+          font-weight: 500;
+          transition: background 0.12s ease;
+        }
+        label:hover {
+          background: rgba(2, 132, 199, 0.12);
+        }
+        input[type="text"],
+        input[type="password"],
+        input[type="email"],
+        input[type="number"],
+        input[type="date"],
+        select,
+        textarea {
+          font-family: inherit;
+          font-size: 0.95rem;
+          padding: 5px 9px;
+          border: 1.5px solid #94a3b8;
+          border-radius: 6px;
+          background: #ffffff;
+          color: #102438;
+          margin: 3px 6px 3px 2px;
+          max-width: 100%;
+        }
+        input:focus, select:focus, textarea:focus {
+          outline: 2.5px solid #0284c7;
+          outline-offset: 2px;
+          border-color: #0284c7;
+          box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.16);
+        }
+        input[type="radio"],
+        input[type="checkbox"] {
+          transform: scale(1.14);
+          margin: 0 3px 0 6px;
+          vertical-align: middle;
+          cursor: pointer;
+          accent-color: #0284c7;
+        }
+        input[type="submit"],
+        input[type="button"],
+        button {
+          font-family: inherit;
+          font-size: 0.9rem;
+          font-weight: 700;
+          padding: 6px 15px;
+          border-radius: 6px;
+          border: 1.5px solid #0284c7;
+          background: linear-gradient(135deg, #0284c7, #0891b2);
+          color: #ffffff;
+          cursor: pointer;
+          margin-top: 6px;
+        }
+        input[type="button"] {
+          background: #eef4f9;
+          color: #102438;
+          border-color: #94a3b8;
+        }
+        input[type="submit"]:hover { background: #0369a1; }
+        input[type="button"]:hover { background: #dce8f2; }
+        fieldset {
+          border: 1.5px solid #94a3b8;
+          border-radius: 8px;
+          padding: 10px 14px;
+        }
+        legend {
+          font-weight: 700;
+          color: #0c4a6e;
+          padding: 0 6px;
+        }
+      `;
+      shadow.appendChild(style);
+
+      const safeBody = sanitizeStudentHtml(rawHtml);
+      const wrapper = document.createElement("div");
+
+      const existingForm = safeBody.querySelector("form");
+      let formEl;
+      if (existingForm) {
+        while (safeBody.firstChild) {
+          wrapper.appendChild(safeBody.firstChild);
+        }
+        formEl = wrapper.querySelector("form");
+      } else {
+        formEl = document.createElement("form");
+        while (safeBody.firstChild) {
+          formEl.appendChild(safeBody.firstChild);
+        }
+        wrapper.appendChild(formEl);
+      }
+
+      if (stageId === "stage4" || stageId === "stage3") {
+        if (stageId === "stage4") {
+          const inputs = Array.from(formEl.querySelectorAll('input[type="text"], input[type="email"]'));
+          inputs.forEach(inp => {
+            if (inp.nextSibling && !(inp.nextSibling.nodeName === "BR")) {
+              const br = document.createElement("br");
+              br.setAttribute("data-lab-layout", "1");
+              inp.insertAdjacentElement("afterend", br);
+            }
+          });
+        }
+        const submitBtn = formEl.querySelector('input[type="submit"]');
+        if (submitBtn && (!submitBtn.previousElementSibling || submitBtn.previousElementSibling.tagName !== "BR")) {
+          const br = document.createElement("br");
+          br.setAttribute("data-lab-layout", "1");
+          submitBtn.insertAdjacentElement("beforebegin", br);
+        }
+      }
+
+      shadow.appendChild(wrapper);
+
+      function setObserve(msg, cls = "") {
+        if (!observeEl) return;
+        observeEl.className = "preview-observe" + (cls ? " " + cls : "");
+        observeEl.innerHTML = msg;
+      }
+
+      shadow.addEventListener("click", (ev) => {
+        const label = ev.target.closest ? ev.target.closest("label") : null;
+        if (label) {
+          const forVal = label.getAttribute("for");
+          const labelTxt = label.textContent.trim();
+          setTimeout(() => {
+            const targetEl = forVal ? shadow.getElementById(forVal) : label.querySelector("input, select, textarea");
+            if (targetEl) {
+              if (revealReason) {
+                setObserve(
+                  `✓ Cảm biến ghi nhận: Nháy vào nhãn <strong>“${escapeHtml(labelTxt)}”</strong> → con trỏ đã chuyển tới ô <code>id="${escapeHtml(forVal || targetEl.id)}"</code>.`,
+                  "is-ok"
+                );
+              } else {
+                setObserve(
+                  `Quan sát: Bạn vừa nháy vào nhãn <strong>“${escapeHtml(labelTxt)}”</strong> → ô nhập tương ứng đã nhận phản hồi.`,
+                  "is-ok"
+                );
+              }
+            } else {
+              if (revealReason) {
+                setObserve(
+                  `✕ Cảm biến ghi nhận: Nháy vào nhãn <strong>“${escapeHtml(labelTxt)}”</strong> (<code>for="${escapeHtml(forVal || "")}"</code>) → không khớp <code>id</code> của ô nào nên con trỏ <strong>không vào ô</strong>.`,
+                  "is-warn"
+                );
+              } else {
+                setObserve(
+                  `Quan sát: Bạn vừa nháy vào nhãn <strong>“${escapeHtml(labelTxt)}”</strong> → con trỏ <strong>không nhảy vào ô nào</strong>!`,
+                  "is-warn"
+                );
+              }
+            }
+          }, 0);
+          return;
+        }
+
+        const btn = ev.target.closest ? ev.target.closest('input[type="button"]') : null;
+        if (btn) {
+          setObserve(
+            `Bạn vừa bấm nút <code>type="button"</code> (<strong>“${escapeHtml(btn.value || "")}”</strong>) — nút bấm thông thường nên <strong>không gửi</strong> biểu mẫu đi.`,
+            ""
+          );
+          return;
+        }
+
+        const radioOrCheck = ev.target.closest ? ev.target.closest('input[type="radio"], input[type="checkbox"]') : null;
+        if (radioOrCheck) {
+          setTimeout(() => {
+            const checkedRadios = Array.from(formEl.querySelectorAll('input[type="radio"]:checked'));
+            if (radioOrCheck.type === "radio") {
+              const names = checkedRadios.map(r => {
+                const lb = r.id ? shadow.querySelector(`label[for="${CSS.escape(r.id)}"]`) : null;
+                return lb ? lb.textContent.trim() : (r.value || "radio");
+              });
+              setObserve(
+                `Đang chọn ${checkedRadios.length} ô radio: <strong>${escapeHtml(names.join(", ") || "chưa chọn")}</strong>.`,
+                checkedRadios.length > 1 ? "is-warn" : "is-ok"
+              );
+            } else {
+              setObserve(
+                `Ô checkbox đang ở trạng thái: <strong>${radioOrCheck.checked ? "Đã đánh dấu" : "Bỏ chọn"}</strong>.`,
+                ""
+              );
+            }
+          }, 0);
+        }
+      });
+
+      shadow.addEventListener("input", (ev) => {
+        const el = ev.target;
+        if (el && el.tagName === "INPUT" && (el.type === "password" || el.type === "text")) {
+          if (el.type === "password") {
+            setObserve(
+              `Đang gõ vào ô <code>type="password"</code> (${el.value.length} kí tự) — chữ hiển thị thành dấu chấm để che mật khẩu.`,
+              "is-ok"
+            );
+          } else {
+            setObserve(
+              `Đang gõ vào ô <code>type="text"</code>: nội dung hiển thị rõ bình thường (“${escapeHtml(el.value)}”).`,
+              ""
+            );
+          }
+        }
+      });
+
+      formEl.addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        const fd = new FormData(formEl);
+        const entries = [];
+        for (const [k, v] of fd.entries()) {
+          entries.push({ key: k, value: v instanceof File ? (v.name || "(chưa chọn tệp)") : String(v) });
+        }
+
+        const checkedNoValueNames = new Set(
+          Array.from(formEl.querySelectorAll('input[type="radio"]:checked, input[type="checkbox"]:checked'))
+            .filter(el => !el.hasAttribute("value") && el.name)
+            .map(el => el.name)
+        );
+
+        renderSubmittedDataTable(dataPanelEl, entries, checkedNoValueNames, revealReason);
+        setObserve(
+          `Biểu mẫu vừa gửi đi <strong>${entries.length}</strong> gói dữ liệu. Xem chi tiết ở bảng “Dữ liệu gửi đi” ngay bên dưới.`,
+          entries.length > 0 ? "is-ok" : "is-warn"
+        );
+
+        if (typeof onSubmitData === "function") {
+          onSubmitData(entries, formEl, checkedNoValueNames);
+        }
+      });
+
+      if (dataPanelEl) {
+        const hasSubmit = Boolean(formEl.querySelector('input[type="submit"], button[type="submit"], button:not([type])'));
+        dataPanelEl.hidden = !hasSubmit;
+        if (hasSubmit) {
+          dataPanelEl.innerHTML = `
+            <div class="data-panel-head">
+              <span>BẢNG “DỮ LIỆU GỬI ĐI” (FORMDATA)</span>
+              <span class="muted" style="font-size:0.76rem;">Chờ bấm Gửi</span>
+            </div>
+            <div class="data-empty">Bấm nút gửi trên màn hình biểu mẫu ở trên để quan sát dữ liệu trình duyệt gửi đi.</div>
+          `;
+        }
+      }
+    }
+
+    function renderSubmittedDataTable(dataPanelEl, entries, checkedNoValueNames, revealReason) {
+      if (!dataPanelEl) return;
+      dataPanelEl.hidden = false;
+
+      if (entries.length === 0) {
+        dataPanelEl.innerHTML = `
+          <div class="data-panel-head">
+            <span>BẢNG “DỮ LIỆU GỬI ĐI” (FORMDATA)</span>
+            <span>0 mục</span>
+          </div>
+          <div class="data-empty">Không có dữ liệu nào được gửi đi (chưa chọn ô nào hoặc các ô nhập thiếu thuộc tính <code>name</code>).</div>
+        `;
+        return;
+      }
+
+      const rows = entries.map(item => {
+        const isEmpty = item.value === "";
+        const isDefaultOn = item.value === "on" && checkedNoValueNames.has(item.key);
+        const valDisplay = isEmpty
+          ? `<em class="muted">(trống)</em>`
+          : `<code>${escapeHtml(item.value)}</code>${isDefaultOn && revealReason ? '<span class="default-on-tag">mặc định vì thiếu value</span>' : ""}`;
+        return `<tr><td><code>${escapeHtml(item.key)}</code></td><td>${valDisplay}</td></tr>`;
+      }).join("");
+
+      dataPanelEl.innerHTML = `
+        <div class="data-panel-head">
+          <span>BẢNG “DỮ LIỆU GỬI ĐI” (FORMDATA)</span>
+          <span>${entries.length} mục</span>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tên trường (name)</th>
+              <th>Giá trị gửi đi (value)</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    /* =========================================================================
+       4B. BỘ TỔNG HỢP ÂM THANH PHẢN HỒI ĐÚNG / SAI (WEB AUDIO API – 100% OFFLINE)
+       ========================================================================= */
+    let labAudioCtx = null;
+
+    function getLabAudioCtx() {
+      if (!state.soundEnabled) return null;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!labAudioCtx) {
+        labAudioCtx = new AudioCtx();
+      }
+      if (labAudioCtx.state === "suspended") {
+        labAudioCtx.resume().catch(() => {});
+      }
+      return labAudioCtx;
+    }
+
+    function playTone(freq, startOffset, duration, type = "sine", peakGain = 0.14) {
+      const ctx = getLabAudioCtx();
+      if (!ctx) return;
+      try {
+        const t0 = ctx.currentTime + startOffset;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t0);
+
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(peakGain, t0 + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + duration + 0.02);
+      } catch (_) {}
+    }
+
+    function playCorrectSound() {
+      // Âm thanh đúng: 3 nốt tăng trong trẻo kiểu phòng thí nghiệm (C5 → E5 → G5)
+      playTone(523.25, 0.00, 0.14, "triangle", 0.15);
+      playTone(659.25, 0.08, 0.16, "triangle", 0.15);
+      playTone(783.99, 0.16, 0.28, "sine", 0.16);
+    }
+
+    function playWrongSound() {
+      // Âm thanh sai: 2 nốt trầm giảm rõ ràng nhưng dễ chịu (E3 → C3)
+      const ctx = getLabAudioCtx();
+      if (!ctx) return;
+      try {
+        [
+          { f: 220, off: 0.0, dur: 0.16 },
+          { f: 164.81, off: 0.14, dur: 0.24 }
+        ].forEach(n => {
+          const t0 = ctx.currentTime + n.off;
+          const osc = ctx.createOscillator();
+          const filter = ctx.createBiquadFilter();
+          const gain = ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(n.f, t0);
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(620, t0);
+
+          gain.gain.setValueAtTime(0.0001, t0);
+          gain.gain.exponentialRampToValueAtTime(0.14, t0 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + n.dur);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + n.dur + 0.02);
+        });
+      } catch (_) {}
+    }
+
+    function playSuccessFanfare() {
+      // Hợp âm hoàn thành xuất sắc Chặng 4 (C5 → E5 → G5 → C6)
+      playTone(523.25, 0.00, 0.14, "triangle", 0.15);
+      playTone(659.25, 0.09, 0.15, "triangle", 0.15);
+      playTone(783.99, 0.18, 0.16, "triangle", 0.15);
+      playTone(1046.5, 0.27, 0.36, "sine", 0.17);
+    }
+
+    function playAnswerSound(isCorrect) {
+      if (isCorrect) playCorrectSound();
+      else playWrongSound();
+    }
+
+    /* =========================================================================
+       5. LOGIC CÂU HỎI DỰ ĐOÁN & GHI NHẬN LẦN ĐẦU
+       ========================================================================= */
+    function selectOption(qId, optKey) {
+      const p = state.predictions[qId];
+      if (p.locked) return;
+      p.selected = optKey;
+      renderApp();
+    }
+
+    function lockPrediction(qId) {
+      const p = state.predictions[qId];
+      if (!p.selected || p.locked) return;
+      const qData = LAB_DATA.questions[qId];
+      p.locked = true;
+      const isRight = (p.selected === qData.correct);
+      if (p.firstAttempt === null) {
+        p.firstAttempt = p.selected;
+        p.firstCorrect = isRight;
+      }
+
+      if (qId === "s2_q2") {
+        state.stage2.completed = true;
+        playAnswerSound(isRight);
+      } else if (qId === "s3_q2") {
+        state.stage3.completed = true;
+        playAnswerSound(isRight);
+      }
+      renderApp();
+    }
+
+    function renderPredictionCard(qId, config = {}) {
+      const {
+        stepLabel = "Bước ① ĐOÁN",
+        showFeedbackNow = false,
+        showSgk = false,
+        extraButtonsHtml = ""
+      } = config;
+      const qData = LAB_DATA.questions[qId];
+      const p = state.predictions[qId];
+
+      const optionsHtml = qData.options.map(opt => {
+        const isSelected = p.selected === opt.key;
+        let cls = "option-btn";
+        if (showFeedbackNow && p.locked) {
+          if (opt.key === qData.correct) {
+            cls += " is-correct";
+          } else if (isSelected && opt.key !== qData.correct) {
+            cls += " is-wrong";
+          }
+        } else if (isSelected) {
+          cls += " is-selected";
+        }
+
+        const labelContent = opt.code
+          ? `<code>${escapeHtml(opt.code)}</code>`
+          : escapeHtml(opt.text);
+
+        return `
+          <button type="button" class="${cls}" data-action="select-opt" data-qid="${qId}" data-opt="${opt.key}" ${p.locked ? "disabled" : ""}>
+            <span class="opt-key">${opt.key}</span>
+            <span class="opt-text">${labelContent}</span>
+          </button>
+        `;
+      }).join("");
+
+      let feedbackHtml = "";
+      if (showFeedbackNow && p.locked) {
+        const chosenObj = qData.options.find(o => o.key === p.selected);
+        const isRight = p.selected === qData.correct;
+        feedbackHtml = `
+          <div class="feedback-box ${isRight ? "is-correct" : "is-wrong"}" role="status">
+            <p class="feedback-title">${isRight ? "✓ Dự đoán chính xác!" : `✕ Chưa đúng (em đã chọn ${p.selected}, đáp án đúng là ${qData.correct})`}</p>
+            <p class="feedback-text">${chosenObj ? chosenObj.feedback : ""}</p>
+          </div>
+          ${showSgk && qData.sgk ? `<div class="sgk-box"><strong>Giải thích (bám SGK):</strong> ${qData.sgk}</div>` : ""}
+        `;
+      }
+
+      return `
+        <div class="card question-box">
+          <div class="step-badge">${stepLabel}</div>
+          <p class="question-prompt">${qData.prompt}</p>
+          <div class="options-grid" role="group" aria-label="Các phương án dự đoán">
+            ${optionsHtml}
+          </div>
+          <div class="action-row">
+            ${!p.locked
+              ? `<button type="button" class="btn btn-primary" data-action="lock-opt" data-qid="${qId}" ${!p.selected ? "disabled" : ""}>Chốt dự đoán</button>
+                 <span class="muted">${p.selected ? `Đã chọn phương án ${p.selected}. Bấm “Chốt dự đoán” để tiếp tục.` : "Chọn một phương án trước khi chạy thử."}</span>`
+              : `<span class="muted">Đã chốt dự đoán: <strong>Phương án ${p.selected}</strong></span>`
+            }
+            ${extraButtonsHtml}
+          </div>
+          ${feedbackHtml}
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       6. KIỂM TRA TỰ ĐỘNG CHO THỬ NGHIỆM (DOMParser THẬT)
+       ========================================================================= */
+    function checkStage1Code(code) {
+      const body = sanitizeStudentHtml(code);
+      const label = body.querySelector("label");
+      const input = body.querySelector("input");
+
+      if (!label || !input) {
+        return {
+          modified: false,
+          type: "is-wrong",
+          msg: "Không tìm thấy đủ cặp thẻ <code>&lt;label&gt;</code> và <code>&lt;input&gt;</code>. Hãy kiểm tra lại mã hoặc bấm Khôi phục mã gốc."
+        };
+      }
+
+      const forVal = (label.getAttribute("for") || "").trim();
+      const idVal = (input.getAttribute("id") || "").trim();
+
+      if (forVal && idVal && forVal === idVal) {
+        return {
+          modified: false,
+          type: "is-info",
+          msg: `Hiện tại <code>for="${escapeHtml(forVal)}"</code> vẫn trùng với <code>id="${escapeHtml(idVal)}"</code>. Hãy sửa <code>for="ten"</code> thành <code>for="ho"</code> rồi bấm <strong>Chạy lại</strong>.`
+        };
+      }
+
+      return {
+        modified: true,
+        type: "is-correct",
+        msg: `✓ Đã sửa thành công (<code>for="${escapeHtml(forVal)}"</code> khác <code>id="${escapeHtml(idVal)}"</code>)! Bây giờ hãy nháy chuột vào chữ “Họ tên:” ở màn hình kết quả bên cạnh rồi trả lời câu kiểm tra dưới đây.`
+      };
+    }
+
+    function checkStage3NameFix(code) {
+      const body = sanitizeStudentHtml(code);
+      const radios = Array.from(body.querySelectorAll('input[type="radio"]'));
+      if (radios.length < 2) {
+        return {
+          passed: false,
+          type: "is-wrong",
+          msg: "Cần có ít nhất 2 ô <code>input type=\"radio\"</code> trong đoạn mã."
+        };
+      }
+      const names = radios.map(r => (r.getAttribute("name") || "").trim());
+      if (names.some(n => !n)) {
+        return {
+          passed: false,
+          type: "is-wrong",
+          msg: "Có ô radio đang thiếu thuộc tính <code>name</code>. Hãy đặt cùng một tên (ví dụ <code>name=\"size\"</code>) cho cả hai ô."
+        };
+      }
+      const uniqueNames = new Set(names);
+      if (uniqueNames.size === 1) {
+        return {
+          passed: true,
+          type: "is-correct",
+          msg: `✓ Đúng rồi! Giờ hai ô cùng một nhóm (<code>name="${escapeHtml(names[0])}"</code>). Hãy bấm chọn <strong>Nhỏ</strong> rồi bấm <strong>Gửi</strong> ở khung kết quả để thấy bảng Dữ liệu gửi đi: <code>${escapeHtml(names[0])} = nho</code>.`
+        };
+      }
+      return {
+        passed: false,
+        type: "is-wrong",
+        msg: `Hai ô radio vẫn khác <code>name</code> (<code>${escapeHtml(names[0])}</code> và <code>${escapeHtml(names[1])}</code>). Hãy sửa cho hai ô có cùng <code>name</code> rồi bấm Chạy lại.`
+      };
+    }
+
+    function checkStage4Bugs(code) {
+      const body = sanitizeStudentHtml(code);
+      const inputs = Array.from(body.querySelectorAll("input"));
+      const labels = Array.from(body.querySelectorAll("label"));
+      const radios = Array.from(body.querySelectorAll('input[type="radio"]'));
+
+      const textInputs = inputs.filter(i => !i.type || i.type === "text" || i.type === "email");
+      const inputTen = body.querySelector("input#ten") || textInputs[0];
+      const inputEmail = body.querySelector("input#email") || textInputs.find(i => i !== inputTen);
+      const tenName = inputTen ? (inputTen.getAttribute("name") || "").trim() : "";
+      const emailName = inputEmail ? (inputEmail.getAttribute("name") || "").trim() : "";
+
+      let fix1 = false;
+      let note1 = "";
+      if (!inputTen) {
+        note1 = "Không tìm thấy ô nhập Họ tên (input#ten).";
+      } else if (!tenName) {
+        note1 = "Chưa đạt — hãy kiểm tra xem bấm Gửi có đủ mọi thông tin chưa.";
+      } else if (inputEmail && !emailName) {
+        note1 = "Ô Email đang bị thiếu thuộc tính name — nhớ giữ name=\"email\" cho ô Email nhé.";
+      } else if (inputEmail && inputTen !== inputEmail && tenName === emailName) {
+        note1 = `Thuộc tính name="${tenName}" đang trùng với ô Email; hãy đặt tên riêng như name="hoTen".`;
+      } else {
+        fix1 = true;
+        note1 = `Ô Họ tên đã có name="${tenName}" nên dữ liệu sẽ được gửi đi.`;
+      }
+
+      let fix2 = false;
+      let note2 = "";
+      if (labels.length < 4) {
+        note2 = "Thiếu thẻ <label> trong biểu mẫu (cần đủ 4 nhãn: Họ tên, Email, Nhỏ, Lớn).";
+      } else {
+        const allFieldIds = new Set(
+          Array.from(body.querySelectorAll("input[id], select[id], textarea[id]"))
+            .map(el => (el.getAttribute("id") || "").trim())
+            .filter(Boolean)
+        );
+        const unmatched = labels.filter(lb => {
+          const f = (lb.getAttribute("for") || "").trim();
+          return !f || !allFieldIds.has(f);
+        });
+        if (unmatched.length === 0) {
+          fix2 = true;
+          note2 = "Tất cả 4 nhãn <label> đều có for trùng khớp id của ô tương ứng.";
+        } else {
+          note2 = "Chưa đạt — còn nhãn chưa liên kết đúng với ô nhập.";
+        }
+      }
+
+      let fix3 = false;
+      let note3 = "";
+      if (radios.length < 2) {
+        note3 = "Thiếu ô chọn radio (cần đủ 2 ô Nhỏ và Lớn).";
+      } else {
+        const rNames = radios.map(r => (r.getAttribute("name") || "").trim());
+        const rSet = new Set(rNames);
+        if (rNames.every(Boolean) && rSet.size === 1) {
+          fix3 = true;
+          note3 = `Cả hai ô radio đã dùng chung name="${rNames[0]}" nên chỉ chọn được một ô.`;
+        } else {
+          note3 = "Chưa đạt — thử chọn cả Nhỏ và Lớn trong khung kết quả xem có chọn được 1 ô chưa.";
+        }
+      }
+
+      return {
+        errorsFixed: { missingName: fix1, labelMismatch: fix2, radioDiffName: fix3 },
+        errorNotes: { missingName: note1, labelMismatch: note2, radioDiffName: note3 },
+        allFixed: fix1 && fix2 && fix3
+      };
+    }
+
+    /* =========================================================================
+       7. RENDER TỪNG MÀN HÌNH (INTRO, CHẶNG 1–4, TỔNG KẾT)
+       ========================================================================= */
+    function isStageDone(viewId) {
+      if (viewId === "stage1") return state.stage1.completed;
+      if (viewId === "stage2") return state.stage2.completed;
+      if (viewId === "stage3") return state.stage3.completed;
+      if (viewId === "stage4") return state.stage4.completed;
+      return false;
+    }
+
+    function renderStepper() {
+      const el = document.getElementById("lab-stepper");
+      const completedCount = ["stage1", "stage2", "stage3", "stage4"].filter(isStageDone).length;
+      const pct = Math.round((completedCount / 4) * 100);
+      document.getElementById("lab-progress-fill").style.width = pct + "%";
+
+      el.innerHTML = VIEWS.map(v => {
+        const active = state.currentView === v.id;
+        const done = isStageDone(v.id) || (v.id === "summary" && completedCount === 4);
+        return `
+          <button type="button"
+            class="step-pill ${active ? "is-active" : ""} ${done ? "is-done" : ""}"
+            data-action="nav"
+            data-view="${v.id}"
+            aria-current="${active ? "step" : "false"}">
+            <span class="step-dot">${done ? "✓" : v.short}</span>
+            <span>${v.label}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderCycleStrip(stepState) {
+      const labels = ["Đoán", "Chạy", "Giải thích", "Thử nghiệm"];
+      return `
+        <div class="cycle-strip" aria-label="Chu trình 4 bước của chặng">
+          ${labels.map((lbl, idx) => {
+            const st = stepState[idx];
+            const cls = st === "complete" ? "is-complete" : (st === "current" ? "is-current" : "");
+            return `
+              <div class="cycle-item ${cls}">
+                <span class="cycle-num">${st === "complete" ? "✓" : (idx + 1)}</span>
+                <span>${lbl}</span>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function renderBrowserViewport(stageUrl, observeDefaultText, includeDataPanel) {
+      return `
+        <div class="browser-bezel">
+          <div class="browser-chrome">
+            <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="browser-url">${stageUrl}</span>
+          </div>
+          <div class="preview-stage-box" id="lab-preview-host"></div>
+        </div>
+        <div class="preview-observe" id="lab-preview-observe">${observeDefaultText}</div>
+        <div class="data-panel" id="lab-data-panel" ${includeDataPanel ? "" : "hidden"}></div>
+      `;
+    }
+
+    /* ---------- HOLOGRAPHIC LAB SVG CHO MÀN HÌNH MỞ ĐẦU ---------- */
+    function renderHoloLabSvg() {
+      return `
+        <div class="holo-chamber" aria-hidden="true">
+          <svg class="holo-svg" viewBox="0 0 380 264" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#e0faff" stop-opacity="0.95"/>
+                <stop offset="35%" stop-color="#00e5ff" stop-opacity="0.65"/>
+                <stop offset="72%" stop-color="#0284c7" stop-opacity="0.2"/>
+                <stop offset="100%" stop-color="#0284c7" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="beamGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.02"/>
+                <stop offset="50%" stop-color="#00e5ff" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.04"/>
+              </linearGradient>
+              <linearGradient id="deskGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#0a2548"/>
+                <stop offset="50%" stop-color="#0f3c6b"/>
+                <stop offset="100%" stop-color="#0a2548"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Lưới nền buồng thí nghiệm -->
+            <g stroke="rgba(56,189,248,0.16)" stroke-width="1">
+              <line x1="20" y1="226" x2="360" y2="226"/>
+              <line x1="45" y1="206" x2="335" y2="206"/>
+              <line x1="70" y1="226" x2="115" y2="196"/>
+              <line x1="310" y1="226" x2="265" y2="196"/>
+              <line x1="190" y1="18" x2="190" y2="226" stroke-dasharray="3 5"/>
+            </g>
+
+            <!-- Luồng chiếu Hologram từ bệ máy lên lõi cầu -->
+            <polygon points="118,224 262,224 295,40 85,40" fill="url(#beamGrad)"/>
+
+            <!-- Lõi cầu Hologram trung tâm phát sáng (lấy cảm hứng vòm ánh sáng phòng lab) -->
+            <circle cx="190" cy="122" r="82" fill="url(#coreGlow)"/>
+            <g class="holo-spin-slow">
+              <circle cx="190" cy="122" r="66" stroke="#00e5ff" stroke-opacity="0.55" stroke-width="1.3" stroke-dasharray="10 6"/>
+              <circle cx="190" cy="122" r="54" stroke="#7dd3fc" stroke-opacity="0.4" stroke-width="1" stroke-dasharray="3 5"/>
+            </g>
+            <g class="holo-spin-rev">
+              <ellipse cx="190" cy="122" rx="76" ry="26" stroke="#22d3ee" stroke-opacity="0.52" stroke-width="1.2"/>
+              <ellipse cx="190" cy="122" rx="48" ry="74" stroke="#38bdf8" stroke-opacity="0.34" stroke-width="1"/>
+            </g>
+
+            <!-- Tâm thẻ <form> phát sáng -->
+            <rect x="136" y="102" width="108" height="40" rx="10" fill="rgba(4,16,36,0.88)" stroke="#00e5ff" stroke-width="1.8"/>
+            <text x="190" y="127" text-anchor="middle" fill="#e0faff" font-family="Consolas, monospace" font-size="16" font-weight="700">&lt;form&gt;</text>
+
+            <!-- 4 nút thuộc tính vệ tinh quanh lõi (4 chặng thí nghiệm) -->
+            <g font-family="Consolas, monospace" font-size="11.5" font-weight="700">
+              <!-- for / id -->
+              <line x1="136" y1="112" x2="86" y2="66" stroke="#facc15" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <rect x="20" y="42" width="84" height="28" rx="7" fill="rgba(7,22,46,0.92)" stroke="#facc15" stroke-width="1.4"/>
+              <text x="62" y="60" text-anchor="middle" fill="#fef08a">for = id</text>
+
+              <!-- type -->
+              <line x1="244" y1="112" x2="294" y2="66" stroke="#00e5ff" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <rect x="276" y="42" width="84" height="28" rx="7" fill="rgba(7,22,46,0.92)" stroke="#22d3ee" stroke-width="1.4"/>
+              <text x="318" y="60" text-anchor="middle" fill="#a5f3fc">type="..."</text>
+
+              <!-- name -->
+              <line x1="136" y1="134" x2="86" y2="176" stroke="#34d399" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <rect x="20" y="164" width="84" height="28" rx="7" fill="rgba(7,22,46,0.92)" stroke="#34d399" stroke-width="1.4"/>
+              <text x="62" y="182" text-anchor="middle" fill="#6ee7b7">name="..."</text>
+
+              <!-- value -->
+              <line x1="244" y1="134" x2="294" y2="176" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <rect x="276" y="164" width="84" height="28" rx="7" fill="rgba(7,22,46,0.92)" stroke="#38bdf8" stroke-width="1.4"/>
+              <text x="318" y="182" text-anchor="middle" fill="#bae6fd">value="..."</text>
+            </g>
+
+            <!-- Bệ điều khiển Console phía dưới -->
+            <path d="M84 226 L112 208 L268 208 L296 226 L286 244 L94 244 Z" fill="url(#deskGrad)" stroke="#38bdf8" stroke-opacity="0.65" stroke-width="1.3"/>
+            <rect x="130" y="218" width="120" height="8" rx="4" fill="#00e5ff" fill-opacity="0.72"/>
+            <text x="190" y="258" text-anchor="middle" fill="#7dd3fc" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" letter-spacing="1.4">HTML FORM SIMULATION CORE · 4 CHẶNG</text>
+          </svg>
+        </div>
+      `;
+    }
+
+    /* ---------- MÀN HÌNH 0: MỞ ĐẦU ---------- */
+    function renderIntro() {
+      return `
+        <section class="card hud-frame">
+          <div class="hero-split">
+            <div>
+              <span class="stage-kicker">Tin học 12 KNTT · Bài 12 · Hoạt động 2.2</span>
+              <h2 class="stage-title">Phòng thí nghiệm Biểu mẫu: Đoán – Chạy – Giải thích</h2>
+              <p class="stage-desc">
+                Ở Tiết 1 trên lớp, em đã xem thầy trình chiếu cách viết biểu mẫu web cho <strong>đơn đặt bánh tráng trộn</strong> ở hội chợ ẩm thực.
+                Trước khi bước vào Tiết 2 thực hành, hãy tự mình thử nghiệm qua <strong>4 chặng mô phỏng trực tiếp</strong> để hiểu rõ từng thuộc tính HTML quyết định cách biểu mẫu hoạt động ra sao.
+              </p>
+
+              <div class="meta-chips">
+                <span class="meta-chip">Bloom: Hiểu → Vận dụng → Phân tích</span>
+                <span class="meta-chip">Tri thức: Khái niệm &amp; Quy trình</span>
+                <span class="meta-chip">~15–20 phút · Không đếm giờ</span>
+                <span class="meta-chip">Làm lại không giới hạn</span>
+              </div>
+
+              <div class="action-row" style="margin-top:0.4rem;">
+                <button type="button" class="btn btn-primary" data-action="nav" data-view="stage1">
+                  ▶ Khởi động Chặng 1 →
+                </button>
+              </div>
+            </div>
+
+            ${renderHoloLabSvg()}
+          </div>
+
+          <div class="intro-grid">
+            <div class="info-panel">
+              <h3>Mục tiêu học tập</h3>
+              <ul>
+                <li><strong>Dự đoán và giải thích</strong> được ảnh hưởng của các thuộc tính <code>for – id</code>, <code>type</code>, <code>name</code>, <code>value</code> đến cách biểu mẫu hiển thị và gửi dữ liệu.</li>
+                <li><strong>Phát hiện và sửa</strong> được <strong>3 lỗi thường gặp</strong> trong một đoạn mã biểu mẫu HTML trước khi chạy thực tế.</li>
+              </ul>
+            </div>
+
+            <div class="info-panel">
+              <h3>Quy trình 4 bước mỗi chặng</h3>
+              <ul>
+                <li><strong>① Đoán:</strong> Đọc đoạn mã (chú ý phần tô màu), chọn dự đoán rồi chốt.</li>
+                <li><strong>② Chạy:</strong> Bấm <em>Chạy thử</em> để tự bấm, gõ trên biểu mẫu thật bên cạnh.</li>
+                <li><strong>③ Giải thích:</strong> Đối chiếu phản hồi cụ thể bám sát SGK.</li>
+                <li><strong>④ Thử nghiệm:</strong> Tự sửa mã, chạy lại và kiểm tra tự động.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="field-row">
+            <div class="text-field">
+              <label for="lab-student-name">Họ và tên (tùy chọn – chỉ để in vào phiếu kết quả)</label>
+              <input type="text" id="lab-student-name" value="${escapeHtml(state.studentName)}" placeholder="Ví dụ: Nguyễn Văn An">
+            </div>
+            <div class="text-field">
+              <label for="lab-student-class">Lớp (tùy chọn)</label>
+              <input type="text" id="lab-student-class" value="${escapeHtml(state.studentClass)}" placeholder="Ví dụ: 12A1">
+            </div>
+          </div>
+
+          <div class="privacy-note">
+            <strong>Bảo mật &amp; Quyền riêng tư:</strong> Học liệu chạy 100% cục bộ trên trình duyệt, không yêu cầu đăng nhập, không lưu và không gửi dữ liệu cá nhân của em đi đâu. Cuối bài, em có thể tự tải tệp phiếu kết quả (<code>.txt</code>) để nộp cho giáo viên.
+          </div>
+        </section>
+      `;
+    }
+
+    /* ---------- CHẶNG 1: label và input ---------- */
+    function renderStage1() {
+      const p1 = state.predictions.s1_q1;
+      const s1 = state.stage1;
+      const cycle = [
+        p1.locked ? "complete" : "current",
+        !p1.locked ? "pending" : (s1.hasRunInitial ? "complete" : "current"),
+        s1.hasRunInitial ? "complete" : "pending",
+        !s1.hasRunInitial ? "pending" : (s1.completed ? "complete" : "current")
+      ];
+
+      const runBtn = `
+        <button type="button" class="btn btn-run ${p1.locked && !s1.hasRunInitial ? "is-ready-pulse" : ""}"
+          data-action="s1-run-initial" ${!p1.locked ? "disabled" : ""}>
+          ▶ Chạy thử
+        </button>
+      `;
+
+      const expSection = s1.hasRunInitial ? `
+        <section class="card question-box">
+          <div class="step-badge">Bước ④ THỬ NGHIỆM</div>
+          <p class="question-prompt">Sửa <code>for="ten"</code> thành <code>for="ho"</code> trong khung mã bên trái, bấm <strong>Chạy lại</strong> rồi nháy chuột vào nhãn “Họ tên:” ở màn hình kết quả.</p>
+          ${s1.expMsg ? `<div class="feedback-box ${s1.expMsgType}" style="margin-top:0.4rem;">${s1.expMsg}</div>` : ""}
+
+          <div class="divider"></div>
+          <p class="question-prompt" style="font-size:0.98rem;">Câu kiểm tra: Sau khi sửa <code>for="ten"</code> thành <code>for="ho"</code> và chạy lại, nháy chuột vào nhãn “Họ tên:” thì sao?</p>
+          <div class="options-grid" style="grid-template-columns: repeat(3, 1fr);">
+            ${[
+              { key: "A", text: "Con trỏ vẫn nhảy vào ô nhập vì hai thẻ vẫn đặt liền kề trong <form>" },
+              { key: "B", text: "Con trỏ không vào ô nữa, vẫn phải nháy trực tiếp vào ô để gõ" },
+              { key: "C", text: "Nhãn và ô vẫn hiện nhưng ô nhập bị khóa, không cho gõ chữ nữa" }
+            ].map(o => {
+              let cls = "option-btn";
+              if (s1.expCheckAnswer === o.key) {
+                cls += o.key === "B" ? " is-correct" : " is-wrong";
+              }
+              return `
+                <button type="button" class="${cls}" data-action="s1-check-exp" data-opt="${o.key}">
+                  <span class="opt-key">${o.key}</span>
+                  <span class="opt-text">${escapeHtml(o.text)}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+
+          ${s1.expCheckAnswer === "B" ? `
+            <div class="feedback-box is-correct">
+              <p class="feedback-title">✓ Chính xác!</p>
+              <p class="feedback-text"><code>for="ho"</code> và <code>id="ten"</code> không còn giống nhau nên nhãn mất liên kết với ô, nhưng nháy trực tiếp vào ô vẫn nhập bình thường.${!s1.expModified ? " (Gợi ý: em nhớ thử sửa <code>for=\"ho\"</code> và bấm Chạy lại để tự tay kiểm chứng nhé!)" : ""}</p>
+            </div>
+          ` : s1.expCheckAnswer === "A" ? `
+            <div class="feedback-box is-wrong">
+              <p class="feedback-title">✕ Chưa đúng</p>
+              <p class="feedback-text">Đặt liền kề không đủ để nối nhãn với ô! Khi đã dùng <code>for</code>, trình duyệt bắt buộc tìm đúng phần tử có <code>id</code> trùng khớp; <code>for="ho"</code> khác <code>id="ten"</code> nên mất liên kết.</p>
+            </div>
+          ` : s1.expCheckAnswer === "C" ? `
+            <div class="feedback-box is-wrong">
+              <p class="feedback-title">✕ Chưa đúng</p>
+              <p class="feedback-text">Lệch <code>for</code> và <code>id</code> chỉ làm mất liên kết khi nháy vào nhãn; ô nhập không hề bị khóa và vẫn gõ chữ bình thường nếu nháy thẳng vào ô.</p>
+            </div>
+          ` : ""}
+
+          ${s1.completed ? `
+            <div class="takeaway-box">
+              <div>
+                <span class="takeaway-label">Câu chốt Chặng 1</span>
+                <p class="takeaway-quote">${LAB_DATA.stage1.takeaway}</p>
+              </div>
+              <button type="button" class="btn btn-primary" data-action="nav" data-view="stage2">
+                Tiếp tục sang Chặng 2 →
+              </button>
+            </div>
+          ` : ""}
+        </section>
+      ` : "";
+
+      return `
+        <div class="stage-header">
+          <div>
+            <span class="stage-kicker">Chặng 1 / 4 · SGK tr.67–68</span>
+            <h2 class="stage-title">Thẻ <code>label</code> và <code>input</code></h2>
+            <p class="stage-desc">Khám phá mối liên kết giữa thuộc tính <code>for</code> của nhãn và thuộc tính <code>id</code> của ô nhập.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" data-action="reset-stage" data-stage="stage1">↺ Làm lại chặng này</button>
+        </div>
+
+        ${renderCycleStrip(cycle)}
+
+        <div class="lab-grid">
+          <div class="pane">
+            <div class="pane-head">
+              <span class="pane-title"><span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>${s1.hasRunInitial ? "Khung sửa mã HTML (Thử nghiệm)" : "Mã nguồn HTML"}</span>
+              <span class="signal-legend">${s1.hasRunInitial ? "Chế độ tự sửa mã – chú ý: for và id" : LAB_DATA.stage1.signalLabel}</span>
+            </div>
+            <div class="pane-body">
+              ${!s1.hasRunInitial
+                ? renderCodeViewer(LAB_DATA.stage1.initialCode, LAB_DATA.stage1.signalRegex)
+                : `<div class="code-editor-wrap">
+                    <textarea id="lab-editor-s1" class="code-editor" spellcheck="false" aria-label="Khung sửa mã HTML Chặng 1">${escapeHtml(s1.code)}</textarea>
+                    <div class="editor-actions">
+                      <button type="button" class="btn btn-run btn-sm" data-action="s1-rerun">▶ Chạy lại</button>
+                      <button type="button" class="btn btn-outline btn-sm" data-action="s1-restore">↺ Khôi phục mã gốc</button>
+                      <span class="editor-hint">Ctrl + Enter để chạy nhanh</span>
+                    </div>
+                  </div>`
+              }
+            </div>
+          </div>
+
+          <div class="pane">
+            <div class="pane-head">
+              <span class="pane-title"><span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>Màn hình chạy thử (Trình duyệt thật)</span>
+            </div>
+            <div class="pane-body">
+              ${!s1.hasRunInitial
+                ? `<div class="preview-locked">
+                    <div class="standby-ring" aria-hidden="true">▶</div>
+                    <div>${p1.locked ? "Đã chốt dự đoán! Bấm <strong>▶ Chạy thử</strong> để kích hoạt màn hình chạy biểu mẫu thật." : "Chọn dự đoán ở bên dưới và bấm <strong>Chốt dự đoán</strong> để mở màn hình chạy thử."}</div>
+                    ${runBtn}
+                  </div>`
+                : renderBrowserViewport(
+                    "lab://bieu-mau/chang-1-label-input.html",
+                    "Hãy nháy chuột trực tiếp vào chữ <strong>“Họ tên:”</strong> trên màn hình phía trên để quan sát con trỏ!",
+                    false
+                  )
+              }
+            </div>
+          </div>
+        </div>
+
+        ${renderPredictionCard("s1_q1", {
+          stepLabel: s1.hasRunInitial ? "Bước ①–③ ĐOÁN & GIẢI THÍCH" : "Bước ① ĐOÁN",
+          showFeedbackNow: s1.hasRunInitial,
+          showSgk: s1.hasRunInitial,
+          extraButtonsHtml: !s1.hasRunInitial ? runBtn : ""
+        })}
+
+        ${expSection}
+      `;
+    }
+
+    /* ---------- CHẶNG 2: Đổi type theo Bảng 12.1 ---------- */
+    function renderStage2() {
+      const p1 = state.predictions.s2_q1;
+      const p2 = state.predictions.s2_q2;
+      const s2 = state.stage2;
+
+      const cycle = [
+        p1.locked ? "complete" : "current",
+        !p1.locked ? "pending" : (s2.hasRunInitial ? "complete" : "current"),
+        s2.hasRunInitial ? "complete" : "pending",
+        !s2.hasRunInitial ? "pending" : (s2.completed ? "complete" : "current")
+      ];
+
+      const runBtn = `
+        <button type="button" class="btn btn-run ${p1.locked && !s2.hasRunInitial ? "is-ready-pulse" : ""}"
+          data-action="s2-run-initial" ${!p1.locked ? "disabled" : ""}>
+          ▶ Chạy thử
+        </button>
+      `;
+
+      const activeTypeObj = LAB_DATA.table12_1.find(t => t.type === s2.activeType) || LAB_DATA.table12_1[1];
+
+      const expSection = s2.hasRunInitial ? `
+        <section class="card question-box">
+          <div class="step-badge">Bước ④ THỬ NGHIỆM – KHÁM PHÁ 7 KIỂU INPUT (BẢNG 12.1 SGK TR.68)</div>
+          <p class="question-prompt">Bấm lần lượt 7 nút chọn nhanh để tự đổi thuộc tính <code>type</code>, quan sát biểu mẫu bên cạnh và đối chiếu Bảng 12.1 (đã thử ${s2.exploredTypes.length}/7 kiểu):</p>
+
+          <div class="type-pills" role="group" aria-label="7 kiểu thuộc tính type">
+            ${LAB_DATA.table12_1.map(item => {
+              const isActive = s2.activeType === item.type;
+              const isVisited = s2.exploredTypes.includes(item.type);
+              return `
+                <button type="button"
+                  class="type-pill ${isActive ? "is-active" : ""} ${isVisited ? "is-visited" : ""}"
+                  data-action="s2-pick-type"
+                  data-type="${item.type}">
+                  ${isVisited ? "✓ " : ""}${item.type}
+                </button>
+              `;
+            }).join("")}
+          </div>
+
+          <div class="type-detail-card">
+            <div><strong>Kiểu <code>type="${activeTypeObj.type}"</code> (Bảng 12.1):</strong> ${activeTypeObj.desc}</div>
+            <div style="margin-top:0.55rem; display:flex; flex-wrap:wrap; align-items:center; gap:0.65rem;">
+              <button type="button" class="btn btn-outline btn-sm" data-action="s2-toggle-examples">
+                ${s2.showExamples ? "Ẩn 3 ví dụ gợi ý (Luyện tập SGK tr.70)" : "Xem 3 ví dụ sử dụng (Luyện tập SGK tr.70)"}
+              </button>
+              ${s2.showExamples
+                ? `<span style="color:var(--cyan-soft);"><strong>Ví dụ:</strong> ${activeTypeObj.examples.join(" · ")}</span>`
+                : `<span class="muted">Thử tự nghĩ 3 tình huống dùng kiểu <code>${activeTypeObj.type}</code> trước khi mở gợi ý!</span>`
+              }
+            </div>
+          </div>
+        </section>
+
+        ${renderPredictionCard("s2_q2", {
+          stepLabel: "Vận dụng nhanh – Câu hỏi 2 (SGK tr.69)",
+          showFeedbackNow: p2.locked,
+          showSgk: false,
+          extraButtonsHtml: p2.locked
+            ? (() => {
+                const correctKey = LAB_DATA.questions.s2_q2.correct;
+                const chosenOpt = LAB_DATA.questions.s2_q2.options.find(o => o.key === p2.selected);
+                const correctOpt = LAB_DATA.questions.s2_q2.options.find(o => o.key === correctKey);
+                return `<button type="button" class="btn btn-outline btn-sm" data-action="s2-try-q2" data-code="${escapeHtml(chosenOpt.code)}">▶ Chạy thử phương án ${p2.selected} ở khung trên</button>
+                  ${p2.selected !== correctKey ? `<button type="button" class="btn btn-run btn-sm" data-action="s2-try-q2" data-code="${escapeHtml(correctOpt.code)}">▶ Chạy thử đáp án đúng (${correctKey})</button>` : ""}`;
+              })()
+            : ""
+        })}
+
+        ${s2.completed ? `
+          <div class="takeaway-box">
+            <div>
+              <span class="takeaway-label">Câu chốt Chặng 2</span>
+              <p class="takeaway-quote">${LAB_DATA.stage2.takeaway}</p>
+            </div>
+            <button type="button" class="btn btn-primary" data-action="nav" data-view="stage3">
+              Tiếp tục sang Chặng 3 →
+            </button>
+          </div>
+        ` : ""}
+      ` : "";
+
+      return `
+        <div class="stage-header">
+          <div>
+            <span class="stage-kicker">Chặng 2 / 4 · Bảng 12.1 (SGK tr.68)</span>
+            <h2 class="stage-title">Đổi thuộc tính <code>type</code> của thẻ <code>input</code></h2>
+            <p class="stage-desc">Quan sát cách một thẻ <code>&lt;input&gt;</code> biến đổi thành 7 loại phần tử khác nhau chỉ bằng cách thay đổi giá trị <code>type</code>.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" data-action="reset-stage" data-stage="stage2">↺ Làm lại chặng này</button>
+        </div>
+
+        ${renderCycleStrip(cycle)}
+
+        <div class="lab-grid">
+          <div class="pane">
+            <div class="pane-head">
+              <span class="pane-title"><span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>${s2.hasRunInitial ? "Mã nguồn (có thể tự sửa)" : "Mã nguồn HTML"}</span>
+              <span class="signal-legend">${LAB_DATA.stage2.signalLabel}</span>
+            </div>
+            <div class="pane-body">
+              ${!s2.hasRunInitial
+                ? renderCodeViewer(LAB_DATA.stage2.initialCode, LAB_DATA.stage2.signalRegex)
+                : `${renderCodeViewer(s2.code, LAB_DATA.stage2.signalRegex)}
+                   <div class="code-editor-wrap">
+                    <textarea id="lab-editor-s2" class="code-editor" style="min-height:92px;" spellcheck="false" aria-label="Khung sửa mã HTML Chặng 2">${escapeHtml(s2.code)}</textarea>
+                    <div class="editor-actions">
+                      <button type="button" class="btn btn-run btn-sm" data-action="s2-rerun">▶ Chạy mã vừa sửa</button>
+                      <button type="button" class="btn btn-outline btn-sm" data-action="s2-restore">↺ Khôi phục mã gốc</button>
+                      <span class="editor-hint">Ctrl + Enter để chạy</span>
+                    </div>
+                  </div>`
+              }
+            </div>
+          </div>
+
+          <div class="pane">
+            <div class="pane-head">
+              <span class="pane-title"><span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>Màn hình chạy thử (Trình duyệt thật)</span>
+            </div>
+            <div class="pane-body">
+              ${!s2.hasRunInitial
+                ? `<div class="preview-locked">
+                    <div class="standby-ring" aria-hidden="true">▶</div>
+                    <div>${p1.locked ? "Đã chốt dự đoán! Bấm <strong>▶ Chạy thử</strong> rồi gõ thử <code>abc</code> vào ô." : "Chọn dự đoán ở bên dưới và bấm <strong>Chốt dự đoán</strong> để mở màn hình chạy thử."}</div>
+                    ${runBtn}
+                  </div>`
+                : renderBrowserViewport(
+                    `lab://bieu-mau/chang-2-type-${escapeHtml(s2.activeType)}.html`,
+                    "Hãy tương tác trực tiếp với phần tử trên màn hình (gõ <code>abc</code>, bấm chọn, hoặc bấm nút)!",
+                    false
+                  )
+              }
+            </div>
+          </div>
+        </div>
+
+        ${renderPredictionCard("s2_q1", {
+          stepLabel: s2.hasRunInitial ? "Bước ①–③ ĐOÁN & GIẢI THÍCH" : "Bước ① ĐOÁN",
+          showFeedbackNow: s2.hasRunInitial,
+          showSgk: s2.hasRunInitial,
+          extraButtonsHtml: !s2.hasRunInitial ? runBtn : ""
+        })}
+
+        ${expSection}
+      `;
+    }
+
+    /* ---------- CHẶNG 3: radio – name và value ---------- */
+    function renderStage3() {
+      const p1 = state.predictions.s3_q1;
+      const p2 = state.predictions.s3_q2;
+      const s3 = state.stage3;
+
+      const cycle = [
+        p1.locked ? "complete" : "current",
+        !p1.locked ? "pending" : (s3.hasRunInitial ? "complete" : "current"),
+        s3.hasRunInitial ? "complete" : "pending",
+        !s3.hasRunInitial ? "pending" : (s3.completed ? "complete" : "current")
+      ];
+
+      const runBtn = `
+        <button type="button" class="btn btn-run ${p1.locked && !s3.hasRunInitial ? "is-ready-pulse" : ""}"
+          data-action="s3-run-initial" ${!p1.locked ? "disabled" : ""}>
+          ▶ Chạy thử
+        </button>
+      `;
+
+      const exp1Section = s3.hasRunInitial ? `
+        <section class="card question-box">
+          <div class="step-badge">Bước ④ – THỬ NGHIỆM 1: VAI TRÒ CỦA THUỘC TÍNH NAME</div>
+          <p class="question-prompt">Sửa mã trong khung bên trái để chỉ chọn được <strong>một ô duy nhất</strong> (Nhỏ hoặc Lớn), rồi bấm <strong>Chạy lại</strong>. Sau đó chọn Nhỏ và bấm <strong>Gửi</strong> để xem bảng “Dữ liệu gửi đi”.</p>
+          ${s3.exp1Msg
+            ? `<div class="feedback-box ${s3.exp1MsgType}" style="margin-top:0.5rem;">${s3.exp1Msg}</div>`
+            : `<p class="muted" style="margin:0;">Gợi ý: So sánh thuộc tính <code>name</code> của hai thẻ <code>&lt;input type="radio"&gt;</code> rồi sửa cho giống nhau.</p>`
+          }
+        </section>
+      ` : "";
+
+      const exp2Section = s3.exp1Passed ? `
+        ${renderPredictionCard("s3_q2", {
+          stepLabel: "Bước ④ – THỬ NGHIỆM 2: VAI TRÒ CỦA THUỘC TÍNH VALUE",
+          showFeedbackNow: p2.locked,
+          showSgk: false,
+          extraButtonsHtml: p2.locked
+            ? `<button type="button" class="btn btn-outline btn-sm" data-action="s3-remove-value">Thử xóa <code>value="nho"</code> &amp; chạy lại</button>`
+            : ""
+        })}
+
+        ${p2.locked ? `
+          <div class="card" style="margin-top:0.85rem;">
+            <p style="margin:0; font-size:0.93rem;">
+              <strong>Kiểm chứng trực tiếp:</strong> Hãy xóa <code>value="nho"</code> ở khung mã (hoặc bấm nút <em>Thử xóa value="nho"</em> ở trên), chọn <strong>Nhỏ</strong> rồi bấm <strong>Gửi</strong> để tự nhìn thấy <code>size = on</code> trong bảng Dữ liệu gửi đi.
+            </p>
+            <div id="lab-s3-exp2-verified">
+              ${s3.exp2Verified ? `<div class="feedback-box is-correct" style="margin-top:0.65rem;">✓ Em đã kiểm chứng thành công trên biểu mẫu thật: khi thiếu thuộc tính <code>value</code>, trình duyệt gửi giá trị mặc định <code>on</code>!</div>` : ""}
+            </div>
+          </div>
+        ` : ""}
+
+        ${s3.completed ? `
+          <div class="takeaway-box">
+            <div>
+              <span class="takeaway-label">Câu chốt Chặng 3</span>
+              <p class="takeaway-quote">${LAB_DATA.stage3.takeaway}</p>
+            </div>
+            <button type="button" class="btn btn-primary" data-action="nav" data-view="stage4">
+              Tiếp tục sang Chặng 4 →
+            </button>
+          </div>
+        ` : ""}
+      ` : "";
+
+      return `
+        <div class="stage-header">
+          <div>
+            <span class="stage-kicker">Chặng 3 / 4 · SGK tr.68</span>
+            <h2 class="stage-title">Ô chọn <code>radio</code>: thuộc tính <code>name</code> và <code>value</code></h2>
+            <p class="stage-desc">Tìm hiểu vì sao các ô <code>radio</code> phải dùng chung <code>name</code> và cần có thuộc tính <code>value</code> khi gửi dữ liệu.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" data-action="reset-stage" data-stage="stage3">↺ Làm lại chặng này</button>
+        </div>
+
+        ${renderCycleStrip(cycle)}
+
+        <div class="lab-grid">
+          <div class="pane">
+            <div class="pane-head">
+              <span class="pane-title"><span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>${s3.hasRunInitial ? "Khung sửa mã HTML (Thử nghiệm)" : "Mã nguồn HTML"}</span>
+              <span class="signal-legend">${s3.hasRunInitial ? "Chế độ tự sửa mã – chú ý: name và value" : LAB_DATA.stage3.signalLabel}</span>
+            </div>
+            <div class="pane-body">
+              ${!s3.hasRunInitial
+                ? renderCodeViewer(LAB_DATA.stage3.initialCode, LAB_DATA.stage3.signalRegex)
+                : `<div class="code-editor-wrap">
+                    <textarea id="lab-editor-s3" class="code-editor" spellcheck="false" aria-label="Khung sửa mã HTML Chặng 3">${escapeHtml(s3.code)}</textarea>
+                    <div class="editor-actions">
+                      <button type="button" class="btn btn-run btn-sm" data-action="s3-rerun">▶ Chạy lại &amp; Kiểm tra</button>
+                      <button type="button" class="btn btn-outline btn-sm" data-action="s3-restore">↺ Khôi phục mã gốc</button>
+                      <span class="editor-hint">Ctrl + Enter để chạy</span>
+                    </div>
+                  </div>`
+              }
+            </div>
+          </div>
+
+          <div class="pane">
+            <div class="pane-head">
+              <span class="pane-title"><span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>Màn hình chạy &amp; Dữ liệu gửi đi</span>
+            </div>
+            <div class="pane-body">
+              ${!s3.hasRunInitial
+                ? `<div class="preview-locked">
+                    <div class="standby-ring" aria-hidden="true">▶</div>
+                    <div>${p1.locked ? "Đã chốt dự đoán! Bấm <strong>▶ Chạy thử</strong>, sau đó chọn Nhỏ rồi chọn Lớn." : "Chọn dự đoán ở bên dưới và bấm <strong>Chốt dự đoán</strong> để mở màn hình chạy thử."}</div>
+                    ${runBtn}
+                  </div>`
+                : renderBrowserViewport(
+                    "lab://bieu-mau/chang-3-radio.html",
+                    "Hãy bấm chọn <strong>Nhỏ</strong> rồi bấm chọn <strong>Lớn</strong>, sau đó bấm <strong>Gửi</strong> để quan sát bảng Dữ liệu gửi đi!",
+                    true
+                  )
+              }
+            </div>
+          </div>
+        </div>
+
+        ${renderPredictionCard("s3_q1", {
+          stepLabel: s3.hasRunInitial ? "Bước ①–③ ĐOÁN & GIẢI THÍCH" : "Bước ① ĐOÁN",
+          showFeedbackNow: s3.hasRunInitial,
+          showSgk: s3.hasRunInitial,
+          extraButtonsHtml: !s3.hasRunInitial ? runBtn : ""
+        })}
+
+        ${exp1Section}
+        ${exp2Section}
+      `;
+    }
+
+    /* ---------- CHẶNG 4: Tìm và sửa 3 lỗi (mức Phân tích) ---------- */
+    function renderStage4() {
+      const p1 = state.predictions.s4_q1;
+      const s4 = state.stage4;
+      const fixedCount = Object.values(s4.errorsFixed).filter(Boolean).length;
+
+      const cycle = [
+        p1.locked ? "complete" : "current",
+        !p1.locked ? "pending" : (s4.hasRunInitial ? "complete" : "current"),
+        s4.hasRunInitial ? "complete" : "pending",
+        !s4.hasRunInitial ? "pending" : (s4.completed ? "complete" : "current")
+      ];
+
+      const runBtn = `
+        <button type="button" class="btn btn-run ${p1.locked && !s4.hasRunInitial ? "is-ready-pulse" : ""}"
+          data-action="s4-run-initial" ${!p1.locked ? "disabled" : ""}>
+          ▶ Chạy thử
+        </button>
+      `;
+
+      const bugsSection = s4.hasRunInitial ? `
+        <section class="card question-box" id="lab-s4-bugs">
+          <div class="step-badge">Bước ④ NHIỆM VỤ PHÂN TÍCH &amp; SỬA 3 LỖI</div>
+          <p class="question-prompt">
+            Chạy thử, nháy vào từng nhãn, chọn các ô kích cỡ và bấm <strong>Gửi đơn hàng</strong> để tự phát hiện <strong>3 lỗi thường gặp</strong>; sửa trực tiếp trong khung mã rồi bấm <strong>Kiểm tra</strong> (${fixedCount}/3 lỗi đã sửa).
+          </p>
+
+          <div class="action-row" style="margin-top:0.25rem;">
+            <button type="button" class="btn btn-success" data-action="s4-check">✓ Kiểm tra (3 lỗi)</button>
+            <button type="button" class="btn btn-run" data-action="s4-rerun">▶ Chạy lại</button>
+            <button type="button" class="btn btn-outline btn-sm" data-action="s4-restore">↺ Khôi phục mã gốc</button>
+          </div>
+
+          <div class="bug-list">
+            ${LAB_DATA.stage4.bugs.map(bug => {
+              const fixed = s4.errorsFixed[bug.id];
+              const failed = s4.checkedOnce && !fixed;
+              const lv = s4.hintLevel[bug.id];
+              const note = s4.errorNotes[bug.id];
+
+              const nextHintLabel = lv === 0
+                ? "Gợi ý tầng 1"
+                : (lv === 1 ? "Gợi ý tầng 2" : (lv === 2 ? "Xem đáp án" : ""));
+
+              return `
+                <div class="bug-card ${fixed ? "is-fixed" : (failed ? "is-failed" : "")}">
+                  <div class="bug-head">
+                    <span class="bug-title">${fixed ? bug.labelSolved : bug.labelHidden}</span>
+                    <span class="status-tag ${fixed ? "is-fixed" : (failed ? "is-failed" : "")}">
+                      ${fixed ? "✓ Đã sửa" : (failed ? "Chưa sửa" : "Chưa kiểm tra")}
+                    </span>
+                  </div>
+
+                  ${note ? `<div style="font-size:0.84rem; color:${fixed ? "var(--success-text)" : "var(--text-secondary)"};">${escapeHtml(note)}</div>` : ""}
+
+                  ${!fixed ? `
+                    <div class="hint-stack">
+                      ${lv >= 1 ? `<div class="hint-tier"><strong>Gợi ý 1:</strong> ${bug.hint1}</div>` : ""}
+                      ${lv >= 2 ? `<div class="hint-tier"><strong>Gợi ý 2:</strong> ${bug.hint2}</div>` : ""}
+                      ${lv >= 3 ? `<div class="hint-tier is-answer"><strong>Đáp án:</strong> ${bug.answer}</div>` : ""}
+                    </div>
+                    ${nextHintLabel ? `
+                      <div style="margin-top:auto; padding-top:0.3rem;">
+                        <button type="button" class="btn btn-outline btn-sm" data-action="s4-hint" data-bug="${bug.id}">
+                          ${nextHintLabel}
+                        </button>
+                      </div>
+                    ` : ""}
+                  ` : ""}
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          ${s4.completed ? `
+            <div class="feedback-box is-correct" style="margin-top:1rem;">
+              <p class="feedback-title">✓ Xuất sắc! Em đã phát hiện và sửa đúng cả 3/3 lỗi của đơn đặt hàng!</p>
+              <p class="feedback-text">Hãy thử nhập Họ tên, Email, nháy vào từng nhãn, chọn kích cỡ rồi bấm <strong>Gửi đơn hàng</strong> một lần nữa để kiểm chứng kết quả hoàn chỉnh.</p>
+            </div>
+            <div class="takeaway-box">
+              <div>
+                <span class="takeaway-label">Câu chốt Chặng 4</span>
+                <p class="takeaway-quote">${LAB_DATA.stage4.takeaway}</p>
+              </div>
+              <button type="button" class="btn btn-primary" data-action="nav" data-view="summary">
+                Xem Tổng kết &amp; Phản tư →
+              </button>
+            </div>
+          ` : ""}
+        </section>
+      ` : "";
+
+      return `
+        <div class="stage-header">
+          <div>
+            <span class="stage-kicker">Chặng 4 / 4 · Mức Phân tích (Bloom)</span>
+            <h2 class="stage-title">Tìm và sửa 3 lỗi trong Đơn đặt bánh tráng trộn</h2>
+            <p class="stage-desc">Ở chặng này học liệu <strong>không tô màu sẵn</strong> thuộc tính — em hãy vận dụng 3 chặng trước để tự chạy thử, phân tích và sửa mã.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" data-action="reset-stage" data-stage="stage4">↺ Làm lại chặng này</button>
+        </div>
+
+        ${renderCycleStrip(cycle)}
+
+        <div class="lab-grid">
+          <div class="pane">
+            <div class="pane-head">
+              <span class="pane-title"><span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>${s4.hasRunInitial ? "Khung sửa mã HTML (Phân tích & Sửa lỗi)" : "Mã nguồn HTML"}</span>
+              <span class="signal-legend is-neutral">Không tô màu sẵn – HS tự tìm lỗi</span>
+            </div>
+            <div class="pane-body">
+              ${!s4.hasRunInitial
+                ? renderCodeViewer(LAB_DATA.stage4.initialCode, null)
+                : `<div class="code-editor-wrap">
+                    <textarea id="lab-editor-s4" class="code-editor" style="min-height:245px;" spellcheck="false" aria-label="Khung sửa mã HTML Chặng 4">${escapeHtml(s4.code)}</textarea>
+                    <div class="editor-actions">
+                      <button type="button" class="btn btn-run btn-sm" data-action="s4-rerun">▶ Chạy lại</button>
+                      <button type="button" class="btn btn-success btn-sm" data-action="s4-check">✓ Kiểm tra</button>
+                      <span class="editor-hint">Ctrl + Enter để chạy</span>
+                    </div>
+                  </div>`
+              }
+            </div>
+          </div>
+
+          <div class="pane">
+            <div class="pane-head">
+              <span class="pane-title"><span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>Đơn đặt hàng (chạy thật) &amp; Dữ liệu gửi đi</span>
+            </div>
+            <div class="pane-body">
+              ${!s4.hasRunInitial
+                ? `<div class="preview-locked">
+                    <div class="standby-ring" aria-hidden="true">▶</div>
+                    <div>${p1.locked ? "Đã chốt dự đoán! Bấm <strong>▶ Chạy thử</strong> để kiểm nghiệm đơn đặt hàng." : "Đọc kỹ mã nguồn, chọn dự đoán ở bên dưới rồi bấm <strong>Chốt dự đoán</strong>."}</div>
+                    ${runBtn}
+                  </div>`
+                : renderBrowserViewport(
+                    "lab://hoi-cho-am-thuc/don-banh-trang-tron.html",
+                    "Thử nhập Họ tên, Email, nháy vào từng nhãn, chọn Nhỏ/Lớn rồi bấm <strong>Gửi đơn hàng</strong> để soi lỗi!",
+                    true
+                  )
+              }
+            </div>
+          </div>
+        </div>
+
+        ${renderPredictionCard("s4_q1", {
+          stepLabel: s4.hasRunInitial ? "Bước ①–③ ĐOÁN & GIẢI THÍCH" : "Bước ① ĐOÁN",
+          showFeedbackNow: s4.hasRunInitial,
+          showSgk: false,
+          extraButtonsHtml: !s4.hasRunInitial ? runBtn : ""
+        })}
+
+        ${bugsSection}
+      `;
+    }
+
+    /* ---------- MÀN HÌNH TỔNG KẾT & PHẢN TƯ (METACOGNITIVE) ---------- */
+    function renderSummary() {
+      const qIds = Object.keys(LAB_DATA.questions);
+      const answeredFirst = qIds.filter(id => state.predictions[id].firstAttempt !== null);
+      const correctFirst = qIds.filter(id => state.predictions[id].firstCorrect === true);
+      const doneStages = ["stage1", "stage2", "stage3", "stage4"].filter(isStageDone).length;
+      const fixedBugs = Object.values(state.stage4.errorsFixed).filter(Boolean).length;
+
+      const reviewRows = qIds.map((id, idx) => {
+        const q = LAB_DATA.questions[id];
+        const p = state.predictions[id];
+        let statusHtml = `<span class="status-tag">Chưa trả lời</span>`;
+        if (p.firstAttempt !== null) {
+          statusHtml = p.firstCorrect
+            ? `<span class="status-tag is-fixed">✓ Đúng lần đầu (${p.firstAttempt})</span>`
+            : `<span class="status-tag is-failed">✕ Đoán ${p.firstAttempt} → Đúng: ${q.correct}</span>`;
+        }
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${escapeHtml(q.shortLabel)}</td>
+            <td>${statusHtml}</td>
+          </tr>
+        `;
+      }).join("");
+
+      return `
+        <section class="card hud-frame">
+          <span class="stage-kicker">Tổng kết &amp; Phản tư (Metacognitive)</span>
+          <h2 class="stage-title">Báo cáo Kết quả Phòng thí nghiệm Biểu mẫu</h2>
+          <p class="stage-desc">Xem lại những câu em đoán đúng/sai ngay lần đầu, ôn lại 4 câu chốt và viết vài dòng phản tư để tải phiếu nộp cho giáo viên.</p>
+
+          <div class="kpi-grid" style="margin-top:1.05rem;">
+            <div class="kpi-card">
+              <div class="kpi-value">${correctFirst.length} / ${qIds.length}</div>
+              <div class="kpi-label">Câu đoán đúng ngay lần đầu (${answeredFirst.length}/${qIds.length} đã trả lời)</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-value">${doneStages} / 4</div>
+              <div class="kpi-label">Chặng thí nghiệm đã hoàn thành</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-value">${fixedBugs} / 3</div>
+              <div class="kpi-label">Lỗi biểu mẫu đã sửa ở Chặng 4</div>
+            </div>
+          </div>
+
+          <h3 style="margin:0.85rem 0 0.35rem; font-size:1rem; color:var(--cyan-soft);">4 câu chốt cần ghi nhớ</h3>
+          <div class="summary-takeaways">
+            <div class="summary-takeaway-item">
+              <small>Chặng 1 – label &amp; input</small>
+              <strong>${LAB_DATA.stage1.takeaway}</strong>
+            </div>
+            <div class="summary-takeaway-item">
+              <small>Chặng 2 – Đổi type</small>
+              <strong>${LAB_DATA.stage2.takeaway}</strong>
+            </div>
+            <div class="summary-takeaway-item">
+              <small>Chặng 3 – radio (name &amp; value)</small>
+              <strong>${LAB_DATA.stage3.takeaway}</strong>
+            </div>
+            <div class="summary-takeaway-item">
+              <small>Chặng 4 – Kiểm tra 3 lỗi</small>
+              <strong>${LAB_DATA.stage4.takeaway}</strong>
+            </div>
+          </div>
+
+          <h3 style="margin:1.25rem 0 0.35rem; font-size:1rem; color:var(--cyan-soft);">Chi tiết 6 câu dự đoán lần đầu</h3>
+          <table class="review-table">
+            <thead>
+              <tr>
+                <th style="width:3rem;">#</th>
+                <th>Nội dung câu hỏi dự đoán</th>
+                <th style="width:14rem;">Kết quả lần đầu</th>
+              </tr>
+            </thead>
+            <tbody>${reviewRows}</tbody>
+          </table>
+        </section>
+
+        <section class="card">
+          <div class="step-badge">Phản tư cá nhân (Metacognitive)</div>
+          <p class="question-prompt" style="margin-bottom:0.65rem;">
+            “Câu nào em đoán sai? Vì sao em đoán như vậy? Giờ em hiểu lại thế nào?”
+          </p>
+
+          <div class="field-row" style="margin-top:0; margin-bottom:0.75rem;">
+            <div class="text-field">
+              <label for="lab-sum-name">Họ và tên (in trên phiếu kết quả)</label>
+              <input type="text" id="lab-sum-name" value="${escapeHtml(state.studentName)}" placeholder="Ví dụ: Nguyễn Văn An">
+            </div>
+            <div class="text-field">
+              <label for="lab-sum-class">Lớp</label>
+              <input type="text" id="lab-sum-class" value="${escapeHtml(state.studentClass)}" placeholder="Ví dụ: 12A1">
+            </div>
+          </div>
+
+          <div class="text-field">
+            <label for="lab-reflection">Câu trả lời phản tư của em:</label>
+            <textarea id="lab-reflection" placeholder="Ví dụ: Lúc đầu em đoán sai câu 3 (hai ô radio khác name) vì nghĩ cứ dùng type='radio' là tự chỉ chọn được 1 ô. Sau khi chạy thử, em hiểu là các ô radio phải có cùng name thì mới thuộc chung một nhóm... (Nếu đoán đúng hết 6/6, em hãy ghi điều em thấy dễ nhầm nhất khi tự viết mã!)">${escapeHtml(state.reflection)}</textarea>
+          </div>
+
+          <div class="action-row" style="margin-top:1rem;">
+            <button type="button" class="btn btn-primary" data-action="download-report">
+              ⬇ Tải phiếu kết quả (.txt)
+            </button>
+            <button type="button" class="btn btn-outline" data-action="copy-report">
+              Sao chép nội dung phiếu
+            </button>
+            <button type="button" class="btn btn-outline" data-action="reset-all" style="margin-left:auto;">
+              ↺ Làm lại toàn bộ từ đầu
+            </button>
+          </div>
+
+          <div class="privacy-note">
+            Học liệu <strong>không lưu</strong> và <strong>không gửi</strong> dữ liệu của em đi đâu. Tệp <code>.txt</code> được tạo trực tiếp trên máy để em tự nộp cho giáo viên.
+          </div>
+        </section>
+      `;
+    }
+
+    /* =========================================================================
+       8. TẠO & TẢI PHIẾU KẾT QUẢ (.TXT UTF-8 CÓ BOM CHO WINDOWS NOTEPAD)
+       ========================================================================= */
+    function buildReportText() {
+      const now = new Date();
+      const timeStr = now.toLocaleString("vi-VN");
+      const qIds = Object.keys(LAB_DATA.questions);
+      const correctFirst = qIds.filter(id => state.predictions[id].firstCorrect === true).length;
+      const doneStages = ["stage1", "stage2", "stage3", "stage4"].filter(isStageDone).length;
+      const fixedBugs = Object.values(state.stage4.errorsFixed).filter(Boolean).length;
+      const totalHints = Object.values(state.stage4.hintLevel).reduce((a, b) => a + b, 0);
+
+      const qLines = qIds.map((id, i) => {
+        const q = LAB_DATA.questions[id];
+        const p = state.predictions[id];
+        const res = p.firstAttempt === null
+          ? "Chưa trả lời"
+          : (p.firstCorrect ? `Đúng ngay lần đầu (chọn ${p.firstAttempt})` : `Sai lần đầu (chọn ${p.firstAttempt}, đáp án đúng: ${q.correct})`);
+        return `  ${i + 1}. ${q.shortLabel}: ${res}`;
+      }).join("\n");
+
+      return [
+        "================================================================",
+        "PHIẾU KẾT QUẢ HỌC LIỆU TƯƠNG TÁC",
+        "PHÒNG THÍ NGHIỆM BIỂU MẪU: ĐOÁN – CHẠY – GIẢI THÍCH",
+        "Tin học 12 KNTT – Bài 12: Tạo biểu mẫu (Hoạt động 2.2)",
+        "================================================================",
+        `Họ và tên : ${state.studentName.trim() || "(chưa nhập)"}`,
+        `Lớp       : ${state.studentClass.trim() || "(chưa nhập)"}`,
+        `Thời gian : ${timeStr}`,
+        "",
+        "1. TỔNG QUAN KẾT QUẢ",
+        `- Số câu đoán đúng ngay lần đầu : ${correctFirst} / ${qIds.length}`,
+        `- Số chặng đã hoàn thành        : ${doneStages} / 4`,
+        `- Chặng 2 (số kiểu type đã thử) : ${state.stage2.exploredTypes.length} / 7 (${state.stage2.exploredTypes.join(", ")})`,
+        `- Chặng 3 (sửa radio cùng name) : ${state.stage3.exp1Passed ? "Đạt" : "Chưa đạt"}`,
+        `- Chặng 4 (sửa 3 lỗi biểu mẫu)  : ${fixedBugs} / 3 lỗi (số lượt mở gợi ý: ${totalHints})`,
+        "",
+        "2. CHI TIẾT 6 CÂU DỰ ĐOÁN LẦN ĐẦU",
+        qLines,
+        "",
+        "3. 4 CÂU CHỐT KIẾN THỨC",
+        `- Chặng 1: ${LAB_DATA.stage1.takeaway}`,
+        `- Chặng 2: ${LAB_DATA.stage2.takeaway}`,
+        `- Chặng 3: ${LAB_DATA.stage3.takeaway}`,
+        `- Chặng 4: ${LAB_DATA.stage4.takeaway}`,
+        "",
+        "4. PHẢN TƯ CÁ NHÂN",
+        'Câu hỏi: "Câu nào em đoán sai? Vì sao em đoán như vậy? Giờ em hiểu lại thế nào?"',
+        "Trả lời:",
+        state.reflection.trim() || "(Học sinh chưa nhập nội dung phản tư)",
+        "",
+        "----------------------------------------------------------------",
+        "Ghi chú: Phiếu kết quả được tạo cục bộ trên trình duyệt; học liệu",
+        "không lưu trữ và không gửi dữ liệu cá nhân đi bất kỳ đâu."
+      ].join("\n");
+    }
+
+    function downloadReport() {
+      const content = "\uFEFF" + buildReportText();
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const safeName = (state.studentName.trim() + "_" + state.studentClass.trim())
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-zA-Z0-9_-]+/g, "_")
+        .replace(/^_+|_+$/g, "");
+      const filename = safeName
+        ? `PhieuKetQua_BieuMau_${safeName}.txt`
+        : "PhieuKetQua_PhongThiNghiemBieuMau.txt";
+
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("Đã tải tệp " + filename + " về máy!");
+    }
+
+    async function copyReport() {
+      const text = buildReportText();
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Đã sao chép nội dung phiếu kết quả!");
+      } catch (_) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        showToast("Đã sao chép nội dung phiếu kết quả!");
+      }
+    }
+
+    let toastTimer = null;
+    function hideToast() {
+      clearTimeout(toastTimer);
+      document.getElementById("lab-toast").hidden = true;
+    }
+    function showToast(msg) {
+      const el = document.getElementById("lab-toast");
+      el.textContent = msg;
+      el.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.hidden = true; }, 3200);
+    }
+
+    /* =========================================================================
+       9. RENDER CHÍNH & GẮN BIỂU MẪU CHẠY THẬT SAU KHI RENDER
+       ========================================================================= */
+    function renderApp() {
+      renderStepper();
+      const main = document.getElementById("lab-main");
+
+      if (state.currentView === "intro") {
+        main.innerHTML = renderIntro();
+      } else if (state.currentView === "stage1") {
+        main.innerHTML = renderStage1();
+      } else if (state.currentView === "stage2") {
+        main.innerHTML = renderStage2();
+      } else if (state.currentView === "stage3") {
+        main.innerHTML = renderStage3();
+      } else if (state.currentView === "stage4") {
+        main.innerHTML = renderStage4();
+      } else {
+        main.innerHTML = renderSummary();
+      }
+
+      bindDynamicInputs();
+      mountActivePreview();
+    }
+
+    function mountActivePreview() {
+      const host = document.getElementById("lab-preview-host");
+      if (!host) return;
+      const observeEl = document.getElementById("lab-preview-observe");
+      const dataPanelEl = document.getElementById("lab-data-panel");
+
+      if (state.currentView === "stage1" && state.stage1.hasRunInitial) {
+        mountLivePreview(host, state.stage1.code, {
+          stageId: "stage1",
+          revealReason: true,
+          observeEl,
+          dataPanelEl
+        });
+      } else if (state.currentView === "stage2" && state.stage2.hasRunInitial) {
+        mountLivePreview(host, state.stage2.code, {
+          stageId: "stage2",
+          revealReason: true,
+          observeEl,
+          dataPanelEl
+        });
+      } else if (state.currentView === "stage3" && state.stage3.hasRunInitial) {
+        mountLivePreview(host, state.stage3.code, {
+          stageId: "stage3",
+          revealReason: true,
+          observeEl,
+          dataPanelEl,
+          onSubmitData: (entries, _form, checkedNoValueNames) => {
+            if (state.predictions.s3_q2.locked && entries.some(e => e.value === "on" && checkedNoValueNames.has(e.key))) {
+              if (!state.stage3.exp2Verified) {
+                state.stage3.exp2Verified = true;
+                const box = document.getElementById("lab-s3-exp2-verified");
+                if (box) {
+                  box.innerHTML = `<div class="feedback-box is-correct" style="margin-top:0.65rem;">✓ Em đã kiểm chứng thành công trên biểu mẫu thật: khi thiếu thuộc tính <code>value</code>, trình duyệt gửi giá trị mặc định <code>on</code>!</div>`;
+                }
+                showToast("✓ Đã quan sát tận mắt: thiếu value → trình duyệt gửi 'on'!");
+              }
+            }
+          }
+        });
+      } else if (state.currentView === "stage4" && state.stage4.hasRunInitial) {
+        mountLivePreview(host, state.stage4.code, {
+          stageId: "stage4",
+          revealReason: false,
+          observeEl,
+          dataPanelEl
+        });
+      }
+    }
+
+    function bindDynamicInputs() {
+      const nameInput = document.getElementById("lab-student-name") || document.getElementById("lab-sum-name");
+      if (nameInput) {
+        nameInput.addEventListener("input", e => { state.studentName = e.target.value; });
+      }
+      const classInput = document.getElementById("lab-student-class") || document.getElementById("lab-sum-class");
+      if (classInput) {
+        classInput.addEventListener("input", e => { state.studentClass = e.target.value; });
+      }
+      const refInput = document.getElementById("lab-reflection");
+      if (refInput) {
+        refInput.addEventListener("input", e => { state.reflection = e.target.value; });
+      }
+
+      const editorMap = [
+        { id: "lab-editor-s1", onInput: v => { state.stage1.code = v; }, onCtrlEnter: () => triggerAction("s1-rerun") },
+        { id: "lab-editor-s2", onInput: v => { state.stage2.code = v; }, onCtrlEnter: () => triggerAction("s2-rerun") },
+        { id: "lab-editor-s3", onInput: v => { state.stage3.code = v; }, onCtrlEnter: () => triggerAction("s3-rerun") },
+        { id: "lab-editor-s4", onInput: v => { state.stage4.code = v; }, onCtrlEnter: () => triggerAction("s4-rerun") }
+      ];
+
+      editorMap.forEach(cfg => {
+        const ta = document.getElementById(cfg.id);
+        if (!ta) return;
+        ta.addEventListener("input", e => cfg.onInput(e.target.value));
+        ta.addEventListener("keydown", e => {
+          if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+            e.preventDefault();
+            cfg.onCtrlEnter();
+          }
+        });
+      });
+
+      // Hiệu ứng nghiêng 3D tương tác theo chuột cho buồng mô phỏng lõi <form>
+      const holo = document.querySelector(".holo-chamber");
+      if (holo && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        holo.addEventListener("mousemove", e => {
+          const rect = holo.getBoundingClientRect();
+          const px = (e.clientX - rect.left) / rect.width;
+          const py = (e.clientY - rect.top) / rect.height;
+          const rotY = (px - 0.5) * 14;
+          const rotX = (0.5 - py) * 12;
+          holo.style.setProperty("--mx", Math.round(px * 100) + "%");
+          holo.style.setProperty("--my", Math.round(py * 100) + "%");
+          holo.style.transform = `rotateY(${rotY.toFixed(1)}deg) rotateX(${rotX.toFixed(1)}deg) translateZ(8px)`;
+        });
+        holo.addEventListener("mouseleave", () => {
+          holo.style.setProperty("--mx", "50%");
+          holo.style.setProperty("--my", "42%");
+          holo.style.transform = "rotateY(-5deg) rotateX(3deg)";
+        });
+      }
+    }
+
+    /* =========================================================================
+       10. ĐIỀU PHỐI SỰ KIỆN TƯƠNG TÁC
+       ========================================================================= */
+    function triggerAction(action, dataset = {}) {
+      switch (action) {
+        case "nav":
+          hideToast();
+          state.currentView = dataset.view;
+          renderApp();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          break;
+
+        case "select-opt":
+          selectOption(dataset.qid, dataset.opt);
+          break;
+
+        case "lock-opt":
+          lockPrediction(dataset.qid);
+          break;
+
+        case "s1-run-initial":
+          if (!state.predictions.s1_q1.locked) return;
+          state.stage1.hasRunInitial = true;
+          playAnswerSound(state.predictions.s1_q1.selected === LAB_DATA.questions.s1_q1.correct);
+          renderApp();
+          break;
+
+        case "s1-rerun": {
+          const ta = document.getElementById("lab-editor-s1");
+          if (ta) state.stage1.code = ta.value;
+          const res = checkStage1Code(state.stage1.code);
+          state.stage1.expModified = state.stage1.expModified || res.modified;
+          state.stage1.expMsg = res.msg;
+          state.stage1.expMsgType = res.type;
+          if (res.modified) playCorrectSound();
+          else if (res.type === "is-wrong") playWrongSound();
+          renderApp();
+          break;
+        }
+
+        case "s1-restore":
+          state.stage1.code = LAB_DATA.stage1.initialCode;
+          state.stage1.expMsg = "";
+          renderApp();
+          break;
+
+        case "s1-check-exp":
+          state.stage1.expCheckAnswer = dataset.opt;
+          if (dataset.opt === "B") {
+            state.stage1.expCheckCorrect = true;
+            state.stage1.completed = true;
+            playCorrectSound();
+          } else {
+            playWrongSound();
+          }
+          renderApp();
+          break;
+
+        case "s2-run-initial":
+          if (!state.predictions.s2_q1.locked) return;
+          state.stage2.hasRunInitial = true;
+          playAnswerSound(state.predictions.s2_q1.selected === LAB_DATA.questions.s2_q1.correct);
+          renderApp();
+          break;
+
+        case "s2-pick-type": {
+          const t = dataset.type;
+          const item = LAB_DATA.table12_1.find(x => x.type === t);
+          if (!item) return;
+          state.stage2.activeType = t;
+          state.stage2.code = item.snippet;
+          if (!state.stage2.exploredTypes.includes(t)) {
+            state.stage2.exploredTypes.push(t);
+          }
+          renderApp();
+          break;
+        }
+
+        case "s2-toggle-examples":
+          state.stage2.showExamples = !state.stage2.showExamples;
+          renderApp();
+          break;
+
+        case "s2-rerun": {
+          const ta = document.getElementById("lab-editor-s2");
+          if (ta) state.stage2.code = ta.value;
+          const m = state.stage2.code.match(/\btype="([^"]+)"/i);
+          if (m && LAB_DATA.table12_1.some(x => x.type === m[1].toLowerCase())) {
+            const matchedType = m[1].toLowerCase();
+            state.stage2.activeType = matchedType;
+            if (!state.stage2.exploredTypes.includes(matchedType)) {
+              state.stage2.exploredTypes.push(matchedType);
+            }
+          }
+          renderApp();
+          break;
+        }
+
+        case "s2-restore":
+          state.stage2.code = LAB_DATA.stage2.initialCode;
+          state.stage2.activeType = "password";
+          renderApp();
+          break;
+
+        case "s2-try-q2":
+          state.stage2.code = dataset.code;
+          renderApp();
+          window.scrollTo({ top: 120, behavior: "smooth" });
+          showToast("Đã nạp câu lệnh vào khung mã và chạy thử ở trên!");
+          break;
+
+        case "s3-run-initial":
+          if (!state.predictions.s3_q1.locked) return;
+          state.stage3.hasRunInitial = true;
+          playAnswerSound(state.predictions.s3_q1.selected === LAB_DATA.questions.s3_q1.correct);
+          renderApp();
+          break;
+
+        case "s3-rerun": {
+          const ta = document.getElementById("lab-editor-s3");
+          if (ta) state.stage3.code = ta.value;
+          const res = checkStage3NameFix(state.stage3.code);
+          state.stage3.exp1Passed = state.stage3.exp1Passed || res.passed;
+          state.stage3.exp1Msg = res.msg;
+          state.stage3.exp1MsgType = res.type;
+          playAnswerSound(res.passed);
+          renderApp();
+          break;
+        }
+
+        case "s3-restore":
+          state.stage3.code = LAB_DATA.stage3.initialCode;
+          state.stage3.exp1Msg = "";
+          renderApp();
+          break;
+
+        case "s3-remove-value": {
+          const updated = state.stage3.code.replace(/\s+value=["']nho["']/i, "");
+          state.stage3.code = updated;
+          renderApp();
+          window.scrollTo({ top: 120, behavior: "smooth" });
+          showToast('Đã xóa value="nho"! Hãy chọn Nhỏ và bấm Gửi ở khung kết quả.');
+          break;
+        }
+
+        case "s4-run-initial":
+          if (!state.predictions.s4_q1.locked) return;
+          state.stage4.hasRunInitial = true;
+          playAnswerSound(state.predictions.s4_q1.selected === LAB_DATA.questions.s4_q1.correct);
+          renderApp();
+          break;
+
+        case "s4-rerun": {
+          const ta = document.getElementById("lab-editor-s4");
+          if (ta) state.stage4.code = ta.value;
+          renderApp();
+          showToast("Đã chạy lại biểu mẫu với mã mới!");
+          break;
+        }
+
+        case "s4-check": {
+          const ta = document.getElementById("lab-editor-s4");
+          if (ta) state.stage4.code = ta.value;
+          const res = checkStage4Bugs(state.stage4.code);
+          state.stage4.checkedOnce = true;
+          state.stage4.errorsFixed = res.errorsFixed;
+          state.stage4.errorNotes = res.errorNotes;
+          if (res.allFixed) {
+            state.stage4.completed = true;
+            playSuccessFanfare();
+          } else {
+            playWrongSound();
+          }
+          renderApp();
+          const fixedNow = Object.values(res.errorsFixed).filter(Boolean).length;
+          showToast(res.allFixed
+            ? "✓ Xuất sắc! Đã sửa đủ 3/3 lỗi biểu mẫu!"
+            : `Kết quả kiểm tra: ${fixedNow}/3 lỗi đã sửa — xem gợi ý 3 tầng bên dưới.`);
+          const bugsEl = document.getElementById("lab-s4-bugs");
+          if (bugsEl) bugsEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          break;
+        }
+
+        case "s4-restore":
+          state.stage4.code = LAB_DATA.stage4.initialCode;
+          state.stage4.checkedOnce = false;
+          state.stage4.errorsFixed = { missingName: false, labelMismatch: false, radioDiffName: false };
+          state.stage4.errorNotes = { missingName: "", labelMismatch: "", radioDiffName: "" };
+          renderApp();
+          break;
+
+        case "s4-hint": {
+          const bId = dataset.bug;
+          if (state.stage4.hintLevel[bId] < 3) {
+            state.stage4.hintLevel[bId]++;
+          }
+          renderApp();
+          break;
+        }
+
+        case "reset-stage": {
+          const st = dataset.stage;
+          const fresh = createInitialState();
+          state[st] = fresh[st];
+          if (st === "stage1") {
+            state.predictions.s1_q1.selected = null;
+            state.predictions.s1_q1.locked = false;
+          } else if (st === "stage2") {
+            state.predictions.s2_q1.selected = null; state.predictions.s2_q1.locked = false;
+            state.predictions.s2_q2.selected = null; state.predictions.s2_q2.locked = false;
+          } else if (st === "stage3") {
+            state.predictions.s3_q1.selected = null; state.predictions.s3_q1.locked = false;
+            state.predictions.s3_q2.selected = null; state.predictions.s3_q2.locked = false;
+          } else if (st === "stage4") {
+            state.predictions.s4_q1.selected = null; state.predictions.s4_q1.locked = false;
+          }
+          renderApp();
+          showToast("Đã đặt lại chặng này để em thực hiện lại (điểm đoán lần đầu vẫn được giữ nguyên).");
+          break;
+        }
+
+        case "download-report":
+          downloadReport();
+          break;
+
+        case "copy-report":
+          copyReport();
+          break;
+
+        case "reset-all":
+          if (confirm("Đặt lại toàn bộ 4 chặng và xóa các câu trả lời hiện tại để làm lại từ đầu?")) {
+            const keepScale = state.fontScale;
+            const keepTheme = state.theme;
+            const keepSound = state.soundEnabled;
+            state = createInitialState();
+            state.fontScale = keepScale;
+            state.theme = keepTheme;
+            state.soundEnabled = keepSound;
+            renderApp();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+          break;
+      }
+    }
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-action]");
+      if (!btn || btn.disabled) return;
+      triggerAction(btn.dataset.action, btn.dataset);
+    });
+
+    /* =========================================================================
+       11. CỠ CHỮ (UDL), ĐỔI GIAO DIỆN LAB / SÁNG & MODAL BẢNG 12.1
+       ========================================================================= */
+    const FONT_SCALES = [0.9, 1, 1.12, 1.25];
+
+    function applyFontScale(scale) {
+      state.fontScale = scale;
+      document.documentElement.style.setProperty("--font-scale", String(scale));
+      document.getElementById("lab-font-dec").setAttribute("aria-pressed", String(scale < 1));
+      document.getElementById("lab-font-reset").setAttribute("aria-pressed", String(scale === 1));
+      document.getElementById("lab-font-inc").setAttribute("aria-pressed", String(scale > 1));
+    }
+
+    document.getElementById("lab-font-dec").addEventListener("click", () => {
+      const idx = FONT_SCALES.indexOf(state.fontScale);
+      applyFontScale(FONT_SCALES[Math.max(0, idx - 1)]);
+    });
+    document.getElementById("lab-font-reset").addEventListener("click", () => applyFontScale(1));
+    document.getElementById("lab-font-inc").addEventListener("click", () => {
+      const idx = FONT_SCALES.indexOf(state.fontScale);
+      applyFontScale(FONT_SCALES[Math.min(FONT_SCALES.length - 1, idx + 1)]);
+    });
+
+    const themeBtn = document.getElementById("lab-theme-toggle");
+    themeBtn.addEventListener("click", () => {
+      state.theme = state.theme === "lab" ? "light" : "lab";
+      document.documentElement.setAttribute("data-theme", state.theme);
+      themeBtn.textContent = state.theme === "lab" ? "☀ Chế độ Sáng" : "✦ Phòng Lab";
+    });
+
+    const soundBtn = document.getElementById("lab-sound-toggle");
+    soundBtn.addEventListener("click", () => {
+      state.soundEnabled = !state.soundEnabled;
+      soundBtn.textContent = state.soundEnabled ? "🔊 Âm thanh" : "🔇 Tắt tiếng";
+      soundBtn.setAttribute("aria-pressed", String(state.soundEnabled));
+      if (state.soundEnabled) {
+        playTone(659.25, 0, 0.12, "triangle", 0.12);
+      }
+    });
+
+    const refModal = document.getElementById("lab-ref-modal");
+    document.getElementById("lab-ref-body").innerHTML = `
+      <table class="review-table" style="margin-top:0;">
+        <thead>
+          <tr>
+            <th style="width:7.5rem;">Giá trị type</th>
+            <th>Mô tả (SGK Tin học 12 KNTT, tr.68)</th>
+            <th style="width:13rem;">Ví dụ sử dụng</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${LAB_DATA.table12_1.map(r => `
+            <tr>
+              <td><code>${r.type}</code></td>
+              <td>${r.desc}</td>
+              <td>${r.examples.join(", ")}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+      <div class="sgk-box" style="margin-top:0.9rem;">
+        <strong>Phần tử biểu mẫu bổ sung (SGK tr.68–69):</strong>
+        <code>&lt;label for="..."&gt;</code> gắn nhãn với ô có cùng <code>id</code> ·
+        <code>&lt;select&gt;</code> &amp; <code>&lt;option&gt;</code> tạo danh sách thả xuống ·
+        <code>&lt;textarea&gt;</code> tạo vùng nhập nhiều dòng ·
+        <code>&lt;fieldset&gt;</code> &amp; <code>&lt;legend&gt;</code> tạo khung nhóm có tiêu đề.
+      </div>
+    `;
+
+    document.getElementById("lab-open-ref").addEventListener("click", () => {
+      refModal.hidden = false;
+      document.getElementById("lab-close-ref").focus();
+    });
+    document.getElementById("lab-close-ref").addEventListener("click", () => {
+      refModal.hidden = true;
+    });
+    refModal.addEventListener("click", (e) => {
+      if (e.target === refModal) refModal.hidden = true;
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !refModal.hidden) refModal.hidden = true;
+    });
+
+    renderApp();
+  </script>
+</body>
+</html>
